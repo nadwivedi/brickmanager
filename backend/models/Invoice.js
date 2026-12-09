@@ -14,6 +14,11 @@ const invoiceSchema = new mongoose.Schema({
     gstAmount: { type: Number, default: 0 }
   }],
   subtotal: { type: Number, required: true },
+  // A GST sale: gstPercent of the taxable value (bricks + transport - discount) is added as gstTotal.
+  // gstManual means the GST amount was typed in on the sale instead of worked out from the %.
+  gstSale: { type: Boolean, default: false },
+  gstPercent: { type: Number, default: 0, min: 0, max: 100 },
+  gstManual: { type: Boolean, default: false },
   gstTotal: { type: Number, default: 0 },
   transportCharges: { type: Number, default: 0 },
   loadingCharges: { type: Number, default: 0 },

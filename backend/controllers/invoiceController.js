@@ -26,9 +26,19 @@ const atSalePayment = async (invoice) => {
 };
 
 // Fields the sale form may change
-const EDITABLE = ['date', 'customer', 'plant', 'items', 'subtotal', 'gstTotal', 'transportCharges', 'discount', 'totalAmount', 'paidAmount',
+const EDITABLE = ['date', 'customer', 'plant', 'items', 'subtotal', 'gstSale', 'gstPercent', 'gstManual', 'gstTotal', 'transportCharges', 'discount', 'totalAmount', 'paidAmount',
   'transportMode', 'vehicle', 'transporter', 'transportBasis', 'transportQty', 'transportRate', 'transportCost', 'transportLocation',
   'vehicleNumber', 'driverName', 'siteAddress', 'notes', 'status'];
+// A sale not ticked as a GST sale carries no GST
+const cleanGst = (body) => {
+  if (!('gstSale' in body)) return body;
+  const gstSale = body.gstSale === true || body.gstSale === 'true';
+  if (gstSale) {
+    return { ...body, gstSale, gstPercent: Math.max(Number(body.gstPercent) || 0, 0), gstTotal: Math.max(Number(body.gstTotal) || 0, 0), gstManual: !!body.gstManual };
+  }
+  const totalAmount = 'totalAmount' in body ? Number(body.totalAmount || 0) - (Number(body.gstTotal) || 0) : body.totalAmount;
+  return { ...body, gstSale, gstPercent: 0, gstTotal: 0, gstManual: false, ...('totalAmount' in body ? { totalAmount } : {}) };
+};
 const pick = (obj, keys) => Object.fromEntries(keys.filter(k => k in obj).map(k => [k, obj[k]]));
 
 // @route GET /api/invoices
@@ -76,7 +86,7 @@ exports.nextNumber = async (req, res, next) => {
 // @route POST /api/invoices
 exports.create = async (req, res, next) => {
   try {
-    const body = await withTransport(req.user.organization._id, req.body);
+    const body = await withTransport(req.user.organization._id, cleanGst(req.body));
     // Bricks can't be sold beyond what is in stock
     if (!NOT_SOLD.includes(body.status)) {
       const shortage = await checkBrickStock(req.user.organization._id, body.items);
@@ -152,7 +162,7 @@ exports.update = async (req, res, next) => {
       if (shortage) return res.status(400).json({ success: false, message: shortage });
     }
 
-    const fields = pick(req.body, EDITABLE);
+    const fields = cleanGst(pick(req.body, EDITABLE));
     const body = 'transportMode' in fields ? await withTransport(organization, fields) : fields;
     if ('paidAmount' in body) body.paidAmount = Math.max(Number(body.paidAmount) || 0, 0);
     const total = body.totalAmount ?? existing.totalAmount;

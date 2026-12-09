@@ -81,6 +81,93 @@ function ProductionSettings() {
   );
 }
 
+/** The business's details and GST, printed on every invoice. */
+function OrganizationSettings() {
+  const [form, setForm] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
+
+  useEffect(() => {
+    Promise.all([api.get('/organization'), api.get('/settings')])
+      .then(([orgRes, setRes]) => setForm({
+        name: orgRes.data?.name || '', mobile: orgRes.data?.mobile || '', address: orgRes.data?.address || '', gstin: orgRes.data?.gstin || '',
+        gstRate: setRes.data?.gstRate ?? 5,
+      }))
+      .catch(e => toast.error(e.message || 'Could not load settings'));
+  }, []);
+
+  const save = async () => {
+    const gstin = form.gstin.trim().toUpperCase();
+    if (!form.name.trim()) { toast.error('Enter the business name'); return; }
+    if (gstin && !/^[0-9]{2}[A-Z0-9]{13}$/.test(gstin)) { toast.error('GSTIN should be 15 characters, starting with the 2-digit state code'); return; }
+    const gstRate = Number(form.gstRate);
+    if (form.gstRate === '' || !(gstRate >= 0 && gstRate <= 100)) { toast.error('Enter a GST rate between 0 and 100'); return; }
+    setSaving(true);
+    try {
+      await api.put('/organization', { name: form.name, mobile: form.mobile, address: form.address, gstin });
+      await api.put('/settings', { gstRate });
+      setForm(f => ({ ...f, gstin }));
+      toast.success('Business details saved');
+    } catch (e) { toast.error(e.message || 'Could not save settings'); }
+    setSaving(false);
+  };
+
+  if (!form) return <div className="card text-sm text-slate-400">Loading…</div>;
+
+  return (
+    <div className="space-y-4 md:space-y-5">
+      <div className="card space-y-4">
+        <div>
+          <h2 className="text-base font-bold text-slate-900">Business Details</h2>
+          <p className="text-xs text-slate-500">Printed at the top of your invoices</p>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
+          <div>
+            <label className="label">Business Name <span className="text-rose-500">*</span></label>
+            <input className="input" value={form.name} onChange={e => set('name', e.target.value)} />
+          </div>
+          <div>
+            <label className="label">Mobile</label>
+            <input className="input" value={form.mobile} onChange={e => set('mobile', e.target.value)} />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="label">Address</label>
+            <textarea className="input" rows={2} value={form.address} onChange={e => set('address', e.target.value)} />
+          </div>
+        </div>
+      </div>
+
+      <div className="card space-y-4">
+        <div>
+          <h2 className="text-base font-bold text-slate-900">GST</h2>
+          <p className="text-xs text-slate-500">Your GSTIN is shown on invoices. The default rate fills in when you tick a sale as a GST sale; you can still change it on each sale.</p>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
+          <div>
+            <label className="label">Your GSTIN</label>
+            <input className="input uppercase placeholder:normal-case" placeholder="e.g. 22AAAAA0000A1Z5" maxLength={15} value={form.gstin}
+              onChange={e => set('gstin', e.target.value)} />
+          </div>
+          <div>
+            <label className="label">Default GST Rate</label>
+            <div className="relative">
+              <input type="number" {...NON_NEGATIVE} className="input pr-8 font-semibold" placeholder="e.g. 5" value={form.gstRate}
+                onChange={e => set('gstRate', e.target.value)} />
+              <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-semibold text-slate-400">%</span>
+            </div>
+          </div>
+        </div>
+        <div className="pt-2">
+          <button className="btn-primary" onClick={save} disabled={saving}>
+            {saving && <Loader2 size={16} className="animate-spin" />}
+            {saving ? 'Saving...' : 'Save Changes'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function SettingsPage() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('profile');
@@ -171,35 +258,7 @@ export default function SettingsPage() {
 
           {activeTab === 'production' && <ProductionSettings />}
 
-          {activeTab === 'organization' && (
-            <div className="card space-y-4">
-              <div>
-                <h2 className="text-base font-bold text-slate-900">Organization Details</h2>
-                <p className="text-xs text-slate-500">Shown on your invoices and reports</p>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
-                <div>
-                  <label className="label">Organization Name</label>
-                  <input className="input" defaultValue={user?.organization?.name} />
-                </div>
-                <div>
-                  <label className="label">Mobile</label>
-                  <input className="input" defaultValue={user?.organization?.mobile} />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="label">Address</label>
-                  <textarea className="input" rows={2} defaultValue={user?.organization?.address} />
-                </div>
-                <div>
-                  <label className="label">GSTIN</label>
-                  <input className="input" defaultValue={user?.organization?.gstin} />
-                </div>
-              </div>
-              <div className="pt-2">
-                <button className="btn-primary">Save Changes</button>
-              </div>
-            </div>
-          )}
+          {activeTab === 'organization' && <OrganizationSettings />}
 
           {activeTab === 'notifications' && (
             <div className="card">

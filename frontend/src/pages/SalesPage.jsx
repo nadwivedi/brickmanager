@@ -12,7 +12,8 @@ import { balanceText, balanceClass } from '../components/BalanceCell';
 import { modeLabel } from '../lib/transport';
 import { PAID_TYPES, paidType } from '../lib/paidWith';
 import { LoadingState, EmptyState } from '../components/States';
-import { Plus, Edit2, Trash2, HandCoins, FileText, CreditCard, Scale, CalendarDays, MapPin, Truck } from 'lucide-react';
+import { Plus, Edit2, Trash2, HandCoins, FileText, FileDown, CreditCard, Scale, CalendarDays, MapPin, Truck } from 'lucide-react';
+import { openInvoicePdf } from '../lib/invoicePdf';
 import dayjs from 'dayjs';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
@@ -201,6 +202,7 @@ export default function SalesPage() {
                         {notSold
                           ? <span className="badge-gray capitalize">{inv.status}</span>
                           : <span className={type.badge}>{type.label}</span>}
+                        {inv.gstSale && <span className="badge-gray ml-1" title={`GST ${fmt(inv.gstTotal)}`}>GST</span>}
                       </td>
                       <td className="table-cell whitespace-nowrap text-xs">
                         {inv.paidAmount > 0 && <p className="font-semibold text-emerald-700">{fmt(inv.paidAmount)} received</p>}
@@ -213,6 +215,9 @@ export default function SalesPage() {
                               <HandCoins size={14} /> Receive
                             </button>
                           )}
+                          <button className="icon-btn hover:bg-emerald-50 hover:text-emerald-600" title="Invoice PDF" onClick={() => openInvoicePdf(inv._id)}>
+                            <FileDown size={16} />
+                          </button>
                           <button className="icon-btn hover:bg-blue-50 hover:text-blue-600" title="Edit" onClick={() => setEditingId(inv._id)}>
                             <Edit2 size={16} />
                           </button>

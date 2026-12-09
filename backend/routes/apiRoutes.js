@@ -74,27 +74,63 @@ const makeCRUD = (Model, orgField = 'organization') => {
 };
 
 // Business settings
+const SETTINGS_DEFAULTS = { platesEnabled: false, bricksPerPlate: 0, gstRate: 5 };
 router.get('/settings', async (req, res, next) => {
   try {
     const org = await Organization.findById(req.user.organization._id).select('settings').lean();
-    res.json({ success: true, data: { platesEnabled: false, bricksPerPlate: 0, ...(org?.settings || {}) } });
+    res.json({ success: true, data: { ...SETTINGS_DEFAULTS, ...(org?.settings || {}) } });
   } catch (e) { next(e); }
 });
 
+// Changes only the settings sent, so each settings card saves its own
 router.put('/settings', async (req, res, next) => {
   try {
-    const platesEnabled = req.body.platesEnabled === true || req.body.platesEnabled === 'true';
-    const bricksPerPlate = Number(req.body.bricksPerPlate) || 0;
-    if (platesEnabled && !(bricksPerPlate > 0)) {
-      return res.status(400).json({ success: false, message: 'Enter how many bricks one plate makes' });
+    const update = {};
+    if ('platesEnabled' in req.body || 'bricksPerPlate' in req.body) {
+      const platesEnabled = req.body.platesEnabled === true || req.body.platesEnabled === 'true';
+      const bricksPerPlate = Number(req.body.bricksPerPlate) || 0;
+      if (platesEnabled && !(bricksPerPlate > 0)) {
+        return res.status(400).json({ success: false, message: 'Enter how many bricks one plate makes' });
+      }
+      if (bricksPerPlate < 0) return res.status(400).json({ success: false, message: 'Bricks per plate cannot be negative' });
+      update['settings.platesEnabled'] = platesEnabled;
+      update['settings.bricksPerPlate'] = bricksPerPlate;
     }
-    if (bricksPerPlate < 0) return res.status(400).json({ success: false, message: 'Bricks per plate cannot be negative' });
-    const org = await Organization.findByIdAndUpdate(
-      req.user.organization._id,
-      { 'settings.platesEnabled': platesEnabled, 'settings.bricksPerPlate': bricksPerPlate },
-      { new: true, runValidators: true }
-    ).select('settings').lean();
-    res.json({ success: true, data: org.settings });
+    if ('gstRate' in req.body) {
+      const gstRate = Number(req.body.gstRate);
+      if (!(gstRate >= 0 && gstRate <= 100)) return res.status(400).json({ success: false, message: 'GST rate must be between 0 and 100' });
+      update['settings.gstRate'] = gstRate;
+    }
+    const org = await Organization.findByIdAndUpdate(req.user.organization._id, update, { new: true, runValidators: true })
+      .select('settings').lean();
+    res.json({ success: true, data: { ...SETTINGS_DEFAULTS, ...(org?.settings || {}) } });
+  } catch (e) { next(e); }
+});
+
+// The business's own details, printed on its invoices
+const ORG_FIELDS = 'name mobile address gstin';
+router.get('/organization', async (req, res, next) => {
+  try {
+    const org = await Organization.findById(req.user.organization._id).select(ORG_FIELDS).lean();
+    res.json({ success: true, data: org });
+  } catch (e) { next(e); }
+});
+
+router.put('/organization', async (req, res, next) => {
+  try {
+    const update = {};
+    for (const key of ['name', 'mobile', 'address', 'gstin']) {
+      if (key in req.body) update[key] = String(req.body[key] ?? '').trim();
+    }
+    if ('gstin' in update) update.gstin = update.gstin.toUpperCase();
+    if ('name' in update && !update.name) return res.status(400).json({ success: false, message: 'Enter the business name' });
+    if ('mobile' in update && !update.mobile) return res.status(400).json({ success: false, message: 'Enter the business mobile number' });
+    if (update.gstin && !/^[0-9]{2}[A-Z0-9]{13}$/.test(update.gstin)) {
+      return res.status(400).json({ success: false, message: 'GSTIN should be 15 characters, starting with the 2-digit state code' });
+    }
+    const org = await Organization.findByIdAndUpdate(req.user.organization._id, update, { new: true, runValidators: true })
+      .select(ORG_FIELDS).lean();
+    res.json({ success: true, data: org });
   } catch (e) { next(e); }
 });
 

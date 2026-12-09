@@ -11,6 +11,8 @@ const organizationSchema = new mongoose.Schema({
     // Production entered as plates × bricks per plate instead of a brick count
     platesEnabled: { type: Boolean, default: false },
     bricksPerPlate: { type: Number, default: 0, min: 0 },
+    // GST % filled in when a sale is ticked as a GST sale; it can still be changed on the sale
+    gstRate: { type: Number, default: 5, min: 0, max: 100 },
   },
 }, { timestamps: true });
 

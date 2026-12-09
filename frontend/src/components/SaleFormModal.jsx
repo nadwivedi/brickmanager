@@ -22,6 +22,20 @@ const num = (n) => (n || 0).toLocaleString('en-IN');
 // A new sale starts on the party's own vehicle
 const NO_TRANSPORT = { transportMode: 'party', transporter: '', transportBasis: 'per_trip', transportQty: '', transportRate: '', transportLocation: '' };
 
+const round2 = (n) => Math.round(n * 100) / 100;
+
+// Bricks, then GST on the taxable value (bricks + transport - discount). A GST amount typed in
+// by hand (gstManual) is kept as typed; otherwise it is worked out from the GST %.
+const calcTotals = (f) => {
+  const sub = f.items.reduce((s, i) => s + (parseFloat(i.amount) || 0), 0);
+  const taxable = sub + (parseFloat(f.transportCharges) || 0) - (parseFloat(f.discount) || 0);
+  const gst = !f.gstSale ? 0
+    : f.gstManual ? (parseFloat(f.gstTotal) || 0)
+    : round2(Math.max(taxable, 0) * (parseFloat(f.gstPercent) || 0) / 100);
+  // A typed amount stays as typed (e.g. "12.") so the input does not jump
+  return { subtotal: round2(sub), gstTotal: f.gstSale && f.gstManual ? f.gstTotal : gst, totalAmount: round2(taxable + gst) };
+};
+
 const idOf = (v) => (v && typeof v === 'object' ? v._id : v) || '';
 
 // The form filled in from a saved sale, with what was received at the sale and into which account
@@ -31,6 +45,7 @@ const formFromInvoice = (inv) => ({
   plant: idOf(inv.plant),
   items: (inv.items || []).map(i => ({ product: idOf(i.product), quantity: i.quantity, rate: i.rate, amount: i.amount, gstPercent: 0, gstAmount: 0 })),
   subtotal: inv.subtotal || 0, gstTotal: inv.gstTotal || 0,
+  gstSale: !!inv.gstSale, gstPercent: inv.gstSale ? inv.gstPercent || 0 : '', gstManual: !!inv.gstManual,
   transportCharges: inv.transportCharges || 0, discount: inv.discount || 0, totalAmount: inv.totalAmount || 0,
   paidAmount: inv.atSale?.amount || 0, account: idOf(inv.atSale?.account), paymentMode: inv.atSale?.mode || '',
   vehicleNumber: inv.vehicleNumber || '', driverName: inv.driverName || '', siteAddress: inv.siteAddress || '', notes: inv.notes || '',
@@ -57,6 +72,7 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [invoiceNumber, setInvoiceNumber] = useState(''); // this invoice's number, or the one a new invoice will get
   const [addingCustomer, setAddingCustomer] = useState(false); // inline "+ New Party" popup over the invoice form
+  const [gstRate, setGstRate] = useState(5); // the business's default GST %, from Settings
   const { accounts, defaultAccountId } = useAccounts();
   const accountOf = (id) => accounts.find(a => a._id === (id || defaultAccountId));
 
@@ -71,16 +87,24 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
       api.get('/stock/bricks', { params: editing ? { excludeInvoice: invoiceId } : {} }),
       api.get('/vehicles'),
       editing ? api.get(`/invoices/${invoiceId}`) : api.get('/invoices/next-number'),
-    ]).then(([custRes, prodRes, plantRes, stockRes, vehRes, invRes]) => {
+      api.get('/settings').catch(() => ({ data: {} })),
+    ]).then(([custRes, prodRes, plantRes, stockRes, vehRes, invRes, setRes]) => {
+      const defaultGst = setRes.data?.gstRate ?? 5;
+      setGstRate(defaultGst);
       const plantList = plantRes.data || [];
       setVehicles(vehRes.data || []);
       setBrickStock(Object.fromEntries((stockRes.data || []).map(r => [r.product._id, Math.max(r.available, 0)])));
       setCustomers(custRes.data || []);
       setProducts(prodRes.data || []);
       setPlants(plantList);
-      if (editing) { setInvoiceNumber(invRes.data.invoiceNumber); setForm(formFromInvoice(invRes.data)); return; }
+      if (editing) {
+        setInvoiceNumber(invRes.data.invoiceNumber);
+        const f = formFromInvoice(invRes.data);
+        setForm(f.gstSale ? f : { ...f, gstPercent: defaultGst });
+        return;
+      }
       setInvoiceNumber(invRes.data);
-      setForm({ date: dayjs().format('YYYY-MM-DD'), customer: '', plant: defaultPlantId(plantList), items: [{ product: '', quantity: '', rate: '', amount: 0, gstPercent: 0, gstAmount: 0 }], subtotal: 0, gstTotal: 0, transportCharges: 0, discount: 0, totalAmount: 0, paidAmount: 0, account: '', paymentMode: '', vehicleNumber: '', driverName: '', siteAddress: '', notes: '', ...NO_TRANSPORT });
+      setForm({ date: dayjs().format('YYYY-MM-DD'), customer: '', plant: defaultPlantId(plantList), items: [{ product: '', quantity: '', rate: '', amount: 0, gstPercent: 0, gstAmount: 0 }], subtotal: 0, gstSale: false, gstPercent: defaultGst, gstManual: false, gstTotal: 0, transportCharges: 0, discount: 0, totalAmount: 0, paidAmount: 0, account: '', paymentMode: '', vehicleNumber: '', driverName: '', siteAddress: '', notes: '', ...NO_TRANSPORT });
     }).catch(e => { alert(e.message || 'Could not load the form'); onClose(); });
   }, []);
 
@@ -91,13 +115,6 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
       </Modal>
     );
   }
-
-  const calcTotals = (items, trans, disc) => {
-    const sub = items.reduce((s, i) => s + (parseFloat(i.amount) || 0), 0);
-    const gstTot = items.reduce((s, i) => s + (parseFloat(i.gstAmount) || 0), 0);
-    const total = sub + gstTot + (parseFloat(trans) || 0) - (parseFloat(disc) || 0);
-    return { subtotal: sub, gstTotal: gstTot, totalAmount: total };
-  };
 
   const updateItem = (idx, key, val) => {
     const items = [...form.items];
@@ -113,8 +130,7 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
     } else if (key === 'quantity' || key === 'rate' || key === 'product') {
       items[idx].amount = Math.round(qty * (parseFloat(items[idx].rate) || 0) * 100) / 100;
     }
-    const totals = calcTotals(items, form.transportCharges, form.discount);
-    setForm({ ...form, items, ...totals });
+    setForm({ ...form, items, ...calcTotals({ ...form, items }) });
   };
 
   const addItem = () => setForm(f => ({
@@ -124,8 +140,7 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
 
   const removeItem = (idx) => {
     const items = form.items.filter((_, i) => i !== idx);
-    const totals = calcTotals(items, form.transportCharges, form.discount);
-    setForm(f => ({ ...f, items, ...totals }));
+    setForm(f => ({ ...f, items, ...calcTotals({ ...f, items }) }));
   };
 
   // Pieces of each brick type on this invoice, across all its rows
@@ -140,6 +155,10 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
     return { value: p._id, label: p.name, hint: p.size, badge: { text: `${num(left)} pcs in stock`, tone: left > 0 ? 'green' : 'gray' } };
   });
 
+  // GST changes recalculate the total
+  const setGst = (patch) => setForm(f => { const next = { ...f, ...patch }; return { ...next, ...calcTotals(next) }; });
+  const partyGstin = customers.find(c => c._id === form.customer)?.gstin;
+
   // What is received now; the rest goes on the party's balance
   const saleType = paidType(form.paidAmount, form.totalAmount);
   const onCredit = (form.totalAmount || 0) - (Number(form.paidAmount) || 0);
@@ -148,7 +167,7 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
   const setTransport = (patch) => setForm(f => {
     const next = { ...f, ...patch };
     if (next.transportMode === 'party') next.transportCharges = 0;
-    return { ...next, ...calcTotals(next.items, next.transportCharges, next.discount) };
+    return { ...next, ...calcTotals(next) };
   });
 
   const handleSave = async () => {
@@ -162,16 +181,21 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
       items.some(i => !(Number(i.quantity) > 0)) ? 'Enter the quantity for each product' :
       items.some(i => i.rate === '' || Number(i.rate) < 0) ? 'Enter the rate for each product' :
       overStock.length ? `Not enough stock: only ${(brickStock[overStock[0]] || 0).toLocaleString('en-IN')} pcs of ${shortName} available` :
-      form.transportMode === 'hired' && !form.transporter ? 'Select the transporter the vehicle is hired from' : '';
+      form.transportMode === 'hired' && !form.transporter ? 'Select the transporter the vehicle is hired from' :
+      form.gstSale && !(Number(form.gstPercent) >= 0 && Number(form.gstPercent) <= 100) ? 'Enter a GST % between 0 and 100' : '';
     if (problem) { alert(problem); return; }
     setSaving(true);
     try {
       const save = editing ? (data) => api.put(`/invoices/${invoiceId}`, data) : (data) => api.post('/invoices', data);
       await save({
         ...form,
-        // GST is not charged for now; the fields stay at 0 so it can be switched back on later
+        // GST is charged on the whole bill (below), not per brick type
         items: items.map(i => ({ ...i, quantity: Number(i.quantity), rate: Number(i.rate), gstPercent: 0, gstAmount: 0 })),
-        ...calcTotals(items, form.transportCharges, form.discount),
+        gstSale: !!form.gstSale,
+        gstPercent: form.gstSale ? Number(form.gstPercent) || 0 : 0,
+        gstManual: !!form.gstSale && !!form.gstManual,
+        ...calcTotals({ ...form, items }),
+        gstTotal: form.gstSale ? Number(calcTotals({ ...form, items }).gstTotal) || 0 : 0,
         transportCharges: Number(form.transportCharges) || 0,
         discount: Number(form.discount) || 0,
         paidAmount: Number(form.paidAmount) || 0,
@@ -303,6 +327,46 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
         </ModalSection>
 
         <ModalSection number={4} title="Bill & Payment" tone="purple">
+          {/* GST sale: % from Settings, amount worked out and editable */}
+          <div className="mb-3 rounded-lg bg-white p-3 ring-1 ring-inset ring-purple-200 md:mb-4">
+            <label className="flex cursor-pointer items-center gap-2.5">
+              <input type="checkbox" className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500" checked={!!form.gstSale}
+                onChange={e => setGst({ gstSale: e.target.checked, gstManual: false, gstPercent: form.gstPercent === '' ? gstRate : form.gstPercent })} />
+              <span className="text-sm font-semibold text-slate-800">GST Sale</span>
+              <span className="text-xs text-slate-500">Add GST to this bill</span>
+            </label>
+            {form.gstSale && (
+              <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+                <div>
+                  <label className="label">GST %</label>
+                  <div className="relative">
+                    <input type="number" {...NON_NEGATIVE} className="input pr-8 font-semibold" placeholder={String(gstRate)} value={form.gstPercent}
+                      onChange={e => setGst({ gstPercent: noLeadingZeros(e.target.value), gstManual: false })} />
+                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-semibold text-slate-400">%</span>
+                  </div>
+                </div>
+                <div>
+                  <div className="mb-1 flex min-h-[1.25rem] items-center justify-between gap-2">
+                    <label className="label mb-0">GST Amount</label>
+                    {form.gstManual && (
+                      <button type="button" onClick={() => setGst({ gstManual: false })} className="text-xs font-semibold text-primary-600 hover:underline">Use {form.gstPercent || 0}%</button>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-slate-500">₹</span>
+                    <input type="number" {...NON_NEGATIVE} className="input pl-7 font-semibold" placeholder="0" title="Type to change the GST amount by hand"
+                      value={blankZero(form.gstTotal)} onChange={e => setGst({ gstTotal: noLeadingZeros(e.target.value), gstManual: true })} />
+                  </div>
+                </div>
+                <div className="col-span-2 flex items-end md:col-span-1">
+                  <p className="w-full truncate rounded-lg bg-slate-50 px-3 py-2.5 text-xs text-slate-600 ring-1 ring-inset ring-slate-200">
+                    {partyGstin ? <>Party GSTIN <span className="font-bold text-slate-800">{partyGstin}</span></> : 'Party has no GSTIN'}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Discount, money received now and the account it went into, side by side */}
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
             <div>
@@ -311,7 +375,7 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
               <div className="relative">
                 <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-slate-500">₹</span>
                 <input type="number" {...NON_NEGATIVE} className="input pl-7 font-semibold" placeholder="0" value={blankZero(form.discount)}
-                  onChange={e => { const d = noLeadingZeros(e.target.value); setForm(f => ({ ...f, discount: d, ...calcTotals(f.items, f.transportCharges, d) })); }} />
+                  onChange={e => { const d = noLeadingZeros(e.target.value); setForm(f => ({ ...f, discount: d, ...calcTotals({ ...f, discount: d }) })); }} />
               </div>
             </div>
             <div>
@@ -338,6 +402,7 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
               <p className="flex justify-between text-slate-600"><span>Bricks</span><span className="font-semibold text-slate-800">{fmt(form.subtotal)}</span></p>
               {Number(form.transportCharges) > 0 && <p className="flex justify-between text-slate-600"><span>Transport</span><span className="font-semibold text-slate-800">{fmt(Number(form.transportCharges))}</span></p>}
               {Number(form.discount) > 0 && <p className="flex justify-between text-slate-600"><span>Discount</span><span className="font-semibold text-rose-600">−{fmt(Number(form.discount))}</span></p>}
+              {form.gstSale && <p className="flex justify-between text-slate-600"><span>GST{form.gstManual ? '' : ` @ ${Number(form.gstPercent) || 0}%`}</span><span className="font-semibold text-slate-800">{fmt(Number(form.gstTotal))}</span></p>}
             </div>
             <div className="flex items-center justify-between gap-2 border-t border-purple-100 bg-purple-50/50 px-3 py-2.5 md:px-4">
               <span className={PAID_TYPES[saleType].badge}>{PAID_TYPES[saleType].label} Sale</span>
