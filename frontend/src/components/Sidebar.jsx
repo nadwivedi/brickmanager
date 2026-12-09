@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   LayoutDashboard, Activity, Hammer, Package, ShoppingCart, FileText,
   Users, Building2, HardHat, DollarSign, BarChart3,
-  Settings, LogOut, Layers, AlertTriangle, Ruler, Tags, Boxes, HandCoins, Send, Landmark, Truck, X
+  Settings, LogOut, Layers, AlertTriangle, Ruler, Tags, Boxes, HandCoins, Send, Landmark, Truck, MessageCircle, X
 } from 'lucide-react';
 import Logo from './Logo';
 
@@ -14,6 +14,7 @@ const navGroups = [
     items: [
       { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
       { to: '/activity', icon: Activity, label: 'Activity Center' },
+      { to: '/whatsapp', icon: MessageCircle, label: 'WhatsApp' },
     ]
   },
   {

@@ -23,6 +23,7 @@ import VehicleLedgerPage from './pages/VehicleLedgerPage';
 import ReportsPage from './pages/ReportsPage';
 import LowStockPage from './pages/LowStockPage';
 import SettingsPage from './pages/SettingsPage';
+import WhatsAppPage from './pages/WhatsAppPage';
 
 const OldLedgerLink = () => <Navigate to={`/masters/parties/${useParams().id}/ledger`} replace />;
 
@@ -90,6 +91,7 @@ function AppRoutes() {
         <Route path="reports" element={<ReportsPage />} />
         <Route path="low-stock" element={<LowStockPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="whatsapp" element={<WhatsAppPage />} />
       </Route>
 
       {/* Fallback */}
