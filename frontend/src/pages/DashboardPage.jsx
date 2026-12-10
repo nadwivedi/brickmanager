@@ -21,6 +21,7 @@ import {
   Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
 
 const fmt = (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);
 const fmtNum = (n) => new Intl.NumberFormat('en-IN').format(n || 0);
@@ -209,7 +210,7 @@ export default function DashboardPage() {
 
   const openPopup = (key) => {
     if (PAYMENT_TYPES[key] && !parties) {
-      api.get('/parties').then(res => setParties(res.data || [])).catch(e => alert(e.message || 'Could not load parties'));
+      api.get('/parties').then(res => setParties(res.data || [])).catch(e => notify.error(e.message || 'Could not load parties'));
     }
     setPopup(key);
   };

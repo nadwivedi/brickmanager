@@ -9,6 +9,7 @@ import { LoadingState } from './States';
 import { Loader2 } from 'lucide-react';
 import { NON_NEGATIVE } from '../lib/number';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
 
 const idOf = (v) => (v && typeof v === 'object' ? v._id : v) || '';
 
@@ -48,7 +49,7 @@ export default function ExpenseFormModal({ expense, onClose, onSaved }) {
         }
         setForm({ date: dayjs().format('YYYY-MM-DD'), category: names[0] || '', amount: '', description: '', account: '', paymentMode: '', plant: '' });
       })
-      .catch(e => { alert(e.message || 'Could not load the form'); onClose(); });
+      .catch(e => { notify.error(e.message || 'Could not load the form'); onClose(); });
   }, []);
 
   if (!form) {
@@ -63,7 +64,7 @@ export default function ExpenseFormModal({ expense, onClose, onSaved }) {
     const problem =
       !form.category ? 'Select a category' :
       !(Number(form.amount) > 0) ? 'Enter the amount' : '';
-    if (problem) { alert(problem); return; }
+    if (problem) { notify.warning(problem); return; }
     setSaving(true);
     try {
       // "All Plants" means no plant: left out of a new expense, cleared on an edited one
@@ -73,9 +74,10 @@ export default function ExpenseFormModal({ expense, onClose, onSaved }) {
       };
       await (editing ? api.put(`/expenses/${expense._id}`, data) : api.post('/expenses', data));
       setSaving(false);
+      notify.success(editing ? 'Expense updated successfully!' : 'Expense added successfully!');
       onSaved();
     } catch (e) {
-      alert(e.message);
+      notify.error(e.message || 'Could not save the expense. Please try again.');
       setSaving(false);
     }
   };

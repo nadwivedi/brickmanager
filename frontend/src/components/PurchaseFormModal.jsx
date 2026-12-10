@@ -12,6 +12,7 @@ import { Plus, Trash2, Loader2 } from 'lucide-react';
 import { NON_NEGATIVE } from '../lib/number';
 import { PAID_TYPES, paidType } from '../lib/paidWith';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 
@@ -63,7 +64,7 @@ export default function PurchaseFormModal({ purchase, onClose, onSaved }) {
           totalAmount: 0, transportCharges: 0, paidAmount: 0, account: '', paymentMode: '', billNumber: '', notes: ''
         });
       })
-      .catch(e => { alert(e.message || 'Could not load the form'); onClose(); });
+      .catch(e => { notify.error(e.message || 'Could not load the form'); onClose(); });
   }, []);
 
   if (!form) {
@@ -107,7 +108,7 @@ export default function PurchaseFormModal({ purchase, onClose, onSaved }) {
       items.length === 0 ? 'Add at least one material' :
       items.some(i => !(Number(i.quantity) > 0)) ? 'Enter the quantity for each material' :
       items.some(i => i.rate === '' || Number(i.rate) < 0) ? 'Enter the rate for each material' : '';
-    if (problem) { alert(problem); return; }
+    if (problem) { notify.warning(problem); return; }
     setSaving(true);
     try {
       const save = editing ? (data) => api.put(`/purchases/${purchase._id}`, data) : (data) => api.post('/purchases', data);
@@ -122,9 +123,10 @@ export default function PurchaseFormModal({ purchase, onClose, onSaved }) {
         paymentMode: Number(form.paidAmount) > 0 ? modeForAccount(accountOf(form.account), form.paymentMode) : 'credit',
       });
       setSaving(false);
+      notify.success(editing ? 'Purchase entry updated successfully!' : 'Purchase entry added successfully!');
       onSaved();
     } catch (e) {
-      alert(e.message || 'Error');
+      notify.error(e.message || 'Could not save the purchase entry. Please try again.');
       setSaving(false);
     }
   };

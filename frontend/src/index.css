@@ -115,3 +115,35 @@
 /* Smooth transitions */
 .fade-in { animation: fadeIn 0.2s ease-in-out; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Notifications (lib/notify.jsx) and the confirm dialog (components/ConfirmDialog.jsx) */
+/* Solid card with a soft top sheen and layered shadow: depth like glass, without transparency */
+.notify-card {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(15, 23, 42, 0.06),
+              0 12px 28px -10px rgba(15, 23, 42, 0.25), 0 4px 10px -6px rgba(15, 23, 42, 0.12);
+  transition: translate 0.2s ease, box-shadow 0.2s ease;
+}
+.notify-card:hover {
+  translate: 0 -2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(15, 23, 42, 0.06),
+              0 18px 36px -12px rgba(15, 23, 42, 0.3), 0 6px 14px -6px rgba(15, 23, 42, 0.14);
+}
+.notify-close { opacity: 0.7; }
+.notify-close:hover { opacity: 1; background-color: rgba(255, 255, 255, 0.14); }
+.notify-enter { animation: notifyIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.notify-leave { animation: notifyOut 0.22s ease-in forwards; }
+@keyframes notifyIn { from { opacity: 0; transform: translateX(calc(100% + 24px)); } to { opacity: 1; transform: none; } }
+@keyframes notifyOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(16px) scale(0.98); } }
+.notify-progress { animation-name: notifyProgress; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes notifyProgress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+/* Hovering any notification pauses all their timers, so the bars pause with them */
+.notify-stack:hover .notify-progress { animation-play-state: paused; }
+.confirm-backdrop { animation: fadeIn 0.15s ease-out; }
+.confirm-panel { animation: confirmIn 0.2s cubic-bezier(0.21, 1.02, 0.73, 1); }
+@keyframes confirmIn { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .notify-enter, .notify-leave, .confirm-backdrop, .confirm-panel { animation-duration: 0.01ms; }
+  .notify-card { transition: none; }
+  .notify-card:hover { translate: none; }
+}

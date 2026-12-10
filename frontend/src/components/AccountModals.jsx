@@ -4,6 +4,7 @@ import useEscapeKey from '../hooks/useEscapeKey';
 import { NON_NEGATIVE } from '../lib/number';
 import { ArrowDown, Banknote, Landmark, Loader2 } from 'lucide-react';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
 
 const fmt = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 
@@ -29,12 +30,13 @@ export function AccountFormModal({ account = null, onSave, onClose }) {
   useEscapeKey(true, onClose);
 
   const handleSave = async () => {
-    if (!form.name.trim()) { alert('Enter the account name'); return; }
+    if (!form.name.trim()) { notify.warning('Please enter the account name.'); return; }
     setSaving(true);
     try {
       await onSave({ ...form, name: form.name.trim(), openingBalance: Number(form.openingBalance) || 0 });
+      notify.success(account ? 'Account updated successfully!' : 'Account added successfully!');
     } catch (e) {
-      alert(e.message || 'Could not save the account');
+      notify.error(e.message || 'Could not save the account. Please try again.');
       setSaving(false);
     }
   };
@@ -103,12 +105,13 @@ export function TransferModal({ accounts, fromId = '', onSave, onClose }) {
       !form.fromAccount || !form.toAccount ? 'Choose both accounts' :
       form.fromAccount === form.toAccount ? 'Choose two different accounts' :
       !(Number(form.amount) > 0) ? 'Enter the amount' : '';
-    if (problem) { alert(problem); return; }
+    if (problem) { notify.warning(problem); return; }
     setSaving(true);
     try {
       await onSave({ ...form, amount: Number(form.amount) });
+      notify.success('Transfer recorded successfully!');
     } catch (e) {
-      alert(e.message || 'Could not save the transfer');
+      notify.error(e.message || 'Could not save the transfer. Please try again.');
       setSaving(false);
     }
   };

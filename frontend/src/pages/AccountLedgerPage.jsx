@@ -7,6 +7,8 @@ import { LoadingState, EmptyState } from '../components/States';
 import { TransferModal } from '../components/AccountModals';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, BookOpen, ChevronLeft, HandCoins, Send, ShoppingCart, Trash2, Wallet, Receipt } from 'lucide-react';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
+import { confirmAction } from '../lib/confirm';
 
 const fmt = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 
@@ -73,11 +75,12 @@ export default function AccountLedgerPage() {
   };
 
   const deleteTransfer = async (e) => {
-    if (!confirm(`Delete this transfer of ${fmt(e.moneyIn || e.moneyOut)}? Both accounts will be corrected.`)) return;
+    if (!(await confirmAction({ title: 'Delete transfer?', message: `This transfer of ${fmt(e.moneyIn || e.moneyOut)} will be removed. Both accounts will be corrected.`, confirmText: 'Delete' }))) return;
     try {
       await api.delete(`/accounts/transfers/${e.refId}`);
+      notify.success('Transfer deleted successfully');
       setReload(n => n + 1);
-    } catch (err) { alert(err.message || 'Could not delete the transfer'); }
+    } catch (err) { notify.error(err.message || 'Could not delete the transfer'); }
   };
 
   const account = ledger?.account;

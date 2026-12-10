@@ -5,6 +5,7 @@ import Modal from './Modal';
 import { NON_NEGATIVE } from '../lib/number';
 import { Plus, Minus, ArrowRight, Loader2 } from 'lucide-react';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
 
 const num = (n) => (n || 0).toLocaleString('en-IN');
 
@@ -48,13 +49,14 @@ export default function StockAdjustModal({ materials, materialId, onClose, onSav
       !material ? 'Select a material' :
       !(qty > 0) ? `Enter how many ${unit} to ${isIncrease ? 'add' : 'remove'}` :
       tooMuch ? `Only ${num(current)} ${unit} in stock` : '';
-    if (problem) { alert(problem); return; }
+    if (problem) { notify.warning(problem); return; }
     setSaving(true);
     try {
       await api.post('/stock/adjust', { ...form, quantity: qty });
+      notify.success('Inventory updated successfully!');
       onSaved?.();
       onClose();
-    } catch (e) { alert(e.message || 'Could not save the adjustment'); }
+    } catch (e) { notify.error(e.message || 'Could not save the stock adjustment. Please try again.'); }
     setSaving(false);
   };
 

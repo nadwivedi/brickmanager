@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { NON_NEGATIVE } from '../lib/number';
 import { User, Building2, Bell, Shield, Hammer, Loader2 } from 'lucide-react';
+import { notify } from '../lib/notify';
 
 const num = (n) => (n || 0).toLocaleString('en-IN');
 
@@ -15,19 +15,19 @@ function ProductionSettings() {
   useEffect(() => {
     api.get('/settings')
       .then(res => setForm({ platesEnabled: !!res.data?.platesEnabled, bricksPerPlate: res.data?.bricksPerPlate || '' }))
-      .catch(e => toast.error(e.message || 'Could not load settings'));
+      .catch(e => notify.error(e.message || 'Could not load settings'));
   }, []);
 
   const save = async () => {
     if (form.platesEnabled && !(Number(form.bricksPerPlate) > 0)) {
-      toast.error('Enter how many bricks one plate makes');
+      notify.warning('Enter how many bricks one plate makes');
       return;
     }
     setSaving(true);
     try {
       await api.put('/settings', { platesEnabled: form.platesEnabled, bricksPerPlate: Number(form.bricksPerPlate) || 0 });
-      toast.success('Production settings saved');
-    } catch (e) { toast.error(e.message || 'Could not save settings'); }
+      notify.success('Changes saved successfully!');
+    } catch (e) { notify.error(e.message || 'Could not save settings. Please try again.'); }
     setSaving(false);
   };
 

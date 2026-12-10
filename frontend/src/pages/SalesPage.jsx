@@ -14,6 +14,8 @@ import { PAID_TYPES, paidType } from '../lib/paidWith';
 import { LoadingState, EmptyState } from '../components/States';
 import { Plus, Edit2, Trash2, HandCoins, FileText, CreditCard, Scale, CalendarDays, MapPin, Truck } from 'lucide-react';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
+import { confirmAction } from '../lib/confirm';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 
@@ -63,11 +65,12 @@ export default function SalesPage() {
   useOpenOnNew(!loading, openForm);
 
   const handleDelete = async (inv) => {
-    if (!confirm(`Delete invoice ${inv.invoiceNumber}?${inv.paidAmount > 0 ? ` The ${fmt(inv.paidAmount)} received with it is removed too.` : ''}`)) return;
+    if (!(await confirmAction({ title: 'Delete invoice?', message: `Delete invoice ${inv.invoiceNumber}?${inv.paidAmount > 0 ? ` The ${fmt(inv.paidAmount)} received with it is removed too.` : ''}`, confirmText: 'Delete' }))) return;
     try {
       await api.delete(`/invoices/${inv._id}`);
+      notify.success(`Invoice ${inv.invoiceNumber} deleted successfully`);
       fetchData();
-    } catch (e) { alert(e.message || 'Could not delete the invoice'); }
+    } catch (e) { notify.error(e.message || 'Could not delete the invoice'); }
   };
 
   const typeOf = (inv) => paidType(inv.paidAmount, inv.totalAmount);

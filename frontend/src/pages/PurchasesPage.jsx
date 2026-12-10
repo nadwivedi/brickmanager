@@ -10,6 +10,8 @@ import PartyCell from '../components/PartyCell';
 import { LoadingState, EmptyState } from '../components/States';
 import { Plus, Edit2, Trash2, ShoppingCart, CalendarDays, CreditCard, Scale, MapPin, Truck, Receipt } from 'lucide-react';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
+import { confirmAction } from '../lib/confirm';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 const qtyFmt = (n) => (n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -58,11 +60,12 @@ export default function PurchasesPage() {
   useOpenOnNew(!loading, openForm);
 
   const handleDelete = async (p) => {
-    if (!confirm(`Delete this purchase from ${p.vendor?.name || 'this party'}?${p.paidAmount > 0 ? ` The ${fmt(p.paidAmount)} paid with it is removed too.` : ''}`)) return;
+    if (!(await confirmAction({ title: 'Delete purchase?', message: `Delete this purchase from ${p.vendor?.name || 'this party'}?${p.paidAmount > 0 ? ` The ${fmt(p.paidAmount)} paid with it is removed too.` : ''}`, confirmText: 'Delete' }))) return;
     try {
       await api.delete(`/purchases/${p._id}`);
+      notify.success('Purchase deleted successfully');
       fetchData();
-    } catch (e) { alert(e.message || 'Could not delete the purchase'); }
+    } catch (e) { notify.error(e.message || 'Could not delete the purchase'); }
   };
 
   const q = search.toLowerCase();

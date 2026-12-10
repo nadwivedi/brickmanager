@@ -15,6 +15,7 @@ import { Plus, Trash2, Loader2 } from 'lucide-react';
 import { NON_NEGATIVE, blankZero, noLeadingZeros } from '../lib/number';
 import { PAID_TYPES, paidType } from '../lib/paidWith';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 const num = (n) => (n || 0).toLocaleString('en-IN');
@@ -81,7 +82,7 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
       if (editing) { setInvoiceNumber(invRes.data.invoiceNumber); setForm(formFromInvoice(invRes.data)); return; }
       setInvoiceNumber(invRes.data);
       setForm({ date: dayjs().format('YYYY-MM-DD'), customer: '', plant: defaultPlantId(plantList), items: [{ product: '', quantity: '', rate: '', amount: 0, gstPercent: 0, gstAmount: 0 }], subtotal: 0, gstTotal: 0, transportCharges: 0, discount: 0, totalAmount: 0, paidAmount: 0, account: '', paymentMode: '', vehicleNumber: '', driverName: '', siteAddress: '', notes: '', ...NO_TRANSPORT });
-    }).catch(e => { alert(e.message || 'Could not load the form'); onClose(); });
+    }).catch(e => { notify.error(e.message || 'Could not load the form'); onClose(); });
   }, []);
 
   if (!form) {
@@ -163,7 +164,7 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
       items.some(i => i.rate === '' || Number(i.rate) < 0) ? 'Enter the rate for each product' :
       overStock.length ? `Not enough stock: only ${(brickStock[overStock[0]] || 0).toLocaleString('en-IN')} pcs of ${shortName} available` :
       form.transportMode === 'hired' && !form.transporter ? 'Select the transporter the vehicle is hired from' : '';
-    if (problem) { alert(problem); return; }
+    if (problem) { notify.warning(problem); return; }
     setSaving(true);
     try {
       const save = editing ? (data) => api.put(`/invoices/${invoiceId}`, data) : (data) => api.post('/invoices', data);
@@ -182,9 +183,10 @@ export default function SaleFormModal({ invoiceId, onClose, onSaved }) {
         transportRate: Number(form.transportRate) || 0,
       });
       setSaving(false);
+      notify.success(editing ? 'Sales invoice updated successfully!' : 'Sales invoice created successfully!');
       onSaved();
     } catch (e) {
-      alert(e.message || 'Error');
+      notify.error(e.message || 'Could not save the sales invoice. Please try again.');
       setSaving(false);
     }
   };

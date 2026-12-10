@@ -9,6 +9,8 @@ import PartyCell from '../components/PartyCell';
 import { LoadingState, EmptyState } from '../components/States';
 import { Plus, Edit2, Trash2, HandCoins, Send, CalendarDays, Sun, Banknote, Landmark, BookOpen } from 'lucide-react';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
+import { confirmAction } from '../lib/confirm';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 
@@ -24,6 +26,7 @@ const KINDS = {
     emptyTitle: 'No money received found', emptyHint: 'Record the first payment you receive from a party.',
     deleteText: (r) => `Delete this receipt of ${fmt(r.amount)} from ${r.customer?.name || 'this party'}?${r.invoice?.invoiceNumber ? ` Invoice ${r.invoice.invoiceNumber} will show this amount as on credit.` : ''} The party's balance goes up by this amount.`,
     deleteError: 'Could not delete the receipt',
+    deleteTitle: 'Delete receipt?', deletedText: 'Receipt deleted successfully',
     linkedText: (r) => (r.invoice?.invoiceNumber ? `For ${r.invoice.invoiceNumber}` : ''),
   },
   vendor: {
@@ -34,6 +37,7 @@ const KINDS = {
     emptyTitle: 'No money paid found', emptyHint: 'Record the first payment you make to a party.',
     deleteText: (r) => `Delete this payment of ${fmt(r.amount)} to ${r.vendor?.name || 'this party'}?`,
     deleteError: 'Could not delete the payment',
+    deleteTitle: 'Delete payment?', deletedText: 'Payment deleted successfully',
     linkedText: (r) => (r.purchase ? `Paid with purchase${r.purchase.billNumber ? ` · Bill ${r.purchase.billNumber}` : ''}` : ''),
   },
 };
@@ -63,11 +67,12 @@ export default function PartyPaymentsPage({ type }) {
   useOpenOnNew(!loading, () => setShowForm(true));
 
   const handleDelete = async (r) => {
-    if (!confirm(kind.deleteText(r))) return;
+    if (!(await confirmAction({ title: kind.deleteTitle, message: kind.deleteText(r), confirmText: 'Delete' }))) return;
     try {
       await api.delete(`${kind.endpoint}/${r._id}`);
+      notify.success(kind.deletedText);
       fetchData();
-    } catch (e) { alert(e.message || kind.deleteError); }
+    } catch (e) { notify.error(e.message || kind.deleteError); }
   };
 
   const partyOf = (r) => r[kind.partyKey];

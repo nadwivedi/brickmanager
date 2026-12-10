@@ -1,15 +1,15 @@
-import toast from 'react-hot-toast';
 import { Star } from 'lucide-react';
 import api from '../lib/api';
 import CRUDPage from '../components/CRUDPage';
+import { notify } from '../lib/notify';
 
 export default function PlantsPage() {
   const makeDefault = async (plant, refresh) => {
     try {
       await api.put(`/plants/${plant._id}`, { isDefault: true });
-      toast.success(`${plant.name} is now the main plant`);
+      notify.success(`${plant.name} is now the main plant`);
       refresh();
-    } catch (e) { toast.error(e.message || 'Could not change the main plant'); }
+    } catch (e) { notify.error(e.message || 'Could not change the main plant'); }
   };
 
   return (

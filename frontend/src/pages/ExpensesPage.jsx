@@ -8,6 +8,8 @@ import useAccounts from '../hooks/useAccounts';
 import { LoadingState, EmptyState } from '../components/States';
 import { Plus, Edit2, Trash2, Wallet } from 'lucide-react';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
+import { confirmAction } from '../lib/confirm';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 
@@ -127,7 +129,12 @@ export default function ExpensesPage() {
                           <Edit2 size={16} />
                         </button>
                         <button className="icon-btn hover:bg-red-50 hover:text-red-600" title="Delete" onClick={async () => {
-                          if (confirm('Delete?')) { await api.delete(`/expenses/${exp._id}`); fetchData(); }
+                          if (!(await confirmAction({ title: 'Delete expense?', message: `This expense of ₹${(exp.amount || 0).toLocaleString('en-IN')} will be removed permanently.`, confirmText: 'Delete' }))) return;
+                          try {
+                            await api.delete(`/expenses/${exp._id}`);
+                            notify.success('Expense deleted successfully');
+                            fetchData();
+                          } catch (e) { notify.error(e.message || 'Could not delete the expense'); }
                         }}><Trash2 size={16} /></button>
                       </div>
                     </td>

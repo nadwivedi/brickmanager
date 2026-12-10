@@ -5,6 +5,8 @@ import Modal from './Modal';
 import SearchInput from './SearchInput';
 import { LoadingState, EmptyState } from './States';
 import { Plus, Edit2, Trash2, Loader2 } from 'lucide-react';
+import { notify } from '../lib/notify';
+import { confirmAction } from '../lib/confirm';
 
 /**
  * Reusable CRUD page
@@ -66,18 +68,20 @@ export default function CRUDPage({ title, subtitle, endpoint, columns, fields, d
       } else {
         await api.post(endpoint, form);
       }
+      notify.success(editing ? `${singular} updated successfully!` : `${singular} added successfully!`);
       setShowForm(false);
       fetchItems();
-    } catch (e) { alert(e.message || 'Save failed'); }
+    } catch (e) { notify.error(e.message || `Could not save the ${singular.toLowerCase()}. Please try again.`); }
     setSaving(false);
   };
 
   const handleDelete = async (id) => {
-    if (!confirm(`Delete this ${singular.toLowerCase()}?`)) return;
+    if (!(await confirmAction({ title: `Delete ${singular.toLowerCase()}?`, message: `This ${singular.toLowerCase()} will be removed permanently.`, confirmText: 'Delete' }))) return;
     try {
       await api.delete(`${endpoint}/${id}`);
+      notify.success(`${singular} deleted successfully`);
       fetchItems();
-    } catch (e) { alert(e.message || 'Delete failed'); }
+    } catch (e) { notify.error(e.message || `Could not delete the ${singular.toLowerCase()}.`); }
   };
 
   const keys = searchKeys || columns.map(col => col.key);

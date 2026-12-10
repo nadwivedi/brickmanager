@@ -5,6 +5,8 @@ import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
 import { AccountFormModal, TransferModal } from '../components/AccountModals';
 import { ArrowLeftRight, Banknote, BookOpen, Landmark, Pencil, Plus, Star, Trash2, Wallet } from 'lucide-react';
+import { notify } from '../lib/notify';
+import { confirmAction } from '../lib/confirm';
 
 const fmt = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 
@@ -41,16 +43,18 @@ export default function AccountsPage() {
   const makeDefault = async (account) => {
     try {
       await api.post(`/accounts/${account._id}/default`);
+      notify.success(`${account.name} is now the default account`);
       load();
-    } catch (e) { alert(e.message || 'Could not change the default account'); }
+    } catch (e) { notify.error(e.message || 'Could not change the default account'); }
   };
 
   const deleteAccount = async (account) => {
-    if (!confirm(`Delete the account "${account.name}"?`)) return;
+    if (!(await confirmAction({ title: 'Delete account?', message: `The account "${account.name}" will be deleted.`, confirmText: 'Delete' }))) return;
     try {
       await api.delete(`/accounts/${account._id}`);
+      notify.success('Account deleted successfully');
       load();
-    } catch (e) { alert(e.message || 'Could not delete the account'); }
+    } catch (e) { notify.error(e.message || 'Could not delete the account'); }
   };
 
   return (

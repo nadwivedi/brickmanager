@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import ConfirmHost from './components/ConfirmDialog';
 
 import Layout from './components/Layout';
 import LoginPage from './pages/LoginPage';
@@ -100,13 +101,10 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <AppRoutes />
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            style: { fontSize: '14px', fontFamily: 'Poppins, sans-serif' },
-            success: { iconTheme: { primary: '#2563eb', secondary: '#fff' } },
-          }}
-        />
+        {/* Notifications from lib/notify.jsx draw their own cards; this places and times them,
+            above every popup, dialog and overlay (those top out at z-index 95) */}
+        <Toaster position="top-right" gutter={12} containerClassName="notify-stack" containerStyle={{ top: 16, right: 16, left: 16, zIndex: 2147483000 }} />
+        <ConfirmHost />
       </AuthProvider>
     </BrowserRouter>
   );

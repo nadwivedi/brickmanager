@@ -11,6 +11,7 @@ import { NON_NEGATIVE } from '../lib/number';
 import { CementCheck } from './CementRatio';
 import { isCement } from '../lib/cement';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
 
 const SHIFTS = ['full_day', 'morning', 'evening', 'night'];
 const SHIFT_ICONS = { full_day: Sun, morning: Sunrise, evening: Sunset, night: Moon };
@@ -78,7 +79,7 @@ export default function ProductionFormModal({ entry = null, onClose, onSaved }) 
         byPlates: settings.platesEnabled, plates: '', bricksPerPlate: settings.bricksPerPlate || '',
         shift: 'full_day', notes: '', materials: [],
       });
-    }).catch(e => { alert(e.message || 'Could not load the form'); onClose(); });
+    }).catch(e => { notify.error(e.message || 'Could not load the form'); onClose(); });
   }, []);
 
   // Averages for the form's live cement check, as of the entry's date and without the entry itself
@@ -122,7 +123,7 @@ export default function ProductionFormModal({ entry = null, onClose, onSaved }) 
     // Blank rows are ignored; a chosen material must have a quantity
     const used = form.materials.filter(m => m.material);
     if (used.some(m => !(Number(m.quantity) > 0))) {
-      alert('Enter the quantity used for each material');
+      notify.warning('Enter the quantity used for each material');
       return;
     }
     const problem =
@@ -132,7 +133,7 @@ export default function ProductionFormModal({ entry = null, onClose, onSaved }) 
       form.byPlates && !(Number(form.bricksPerPlate) > 0) ? 'Enter how many bricks one plate makes' :
       form.quantityProduced === '' || Number(form.quantityProduced) < 0 ? 'Enter the quantity produced' :
       Number(form.quantityDamaged) > Number(form.quantityProduced) ? 'Damaged bricks cannot be more than the bricks made' : '';
-    if (problem) { alert(problem); return; }
+    if (problem) { notify.warning(problem); return; }
     const { byPlates, ...rest } = form;
     const payload = {
       ...rest,
@@ -149,9 +150,10 @@ export default function ProductionFormModal({ entry = null, onClose, onSaved }) 
         await api.post('/production', payload);
       }
       setSaving(false);
+      notify.success(editing ? 'Production entry updated successfully!' : 'Production entry saved successfully!');
       onSaved();
     } catch (e) {
-      alert(e.message || 'Error saving');
+      notify.error(e.message || 'Could not save the production entry. Please try again.');
       setSaving(false);
     }
   };

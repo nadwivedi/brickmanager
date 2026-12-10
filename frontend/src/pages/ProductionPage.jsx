@@ -11,6 +11,8 @@ import Segmented from '../components/Segmented';
 import CementRatioPanel from '../components/CementRatio';
 import { isCement, bricksPerBag, cementDiff, cementStatus, CEMENT_STATUS, fmtRatio, diffText, baselineOf } from '../lib/cement';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
+import { confirmAction } from '../lib/confirm';
 
 const SHIFT_STYLES = {
   full_day: { icon: Sun, cls: 'bg-amber-50 text-amber-700 ring-amber-200' },
@@ -99,9 +101,12 @@ export default function ProductionPage() {
   useOpenOnNew(!loading, () => openForm());
 
   const handleDelete = async (id) => {
-    if (!confirm('Delete this production entry?')) return;
-    await api.delete(`/production/${id}`);
-    fetchData();
+    if (!(await confirmAction({ title: 'Delete production entry?', message: 'This production entry will be removed and brick and material stock will be corrected.', confirmText: 'Delete' }))) return;
+    try {
+      await api.delete(`/production/${id}`);
+      notify.success('Production entry deleted successfully');
+      fetchData();
+    } catch (e) { notify.error(e.message || 'Could not delete the production entry'); }
   };
 
   // Bags of cement in a list of consumed materials

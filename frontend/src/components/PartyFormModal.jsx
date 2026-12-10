@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import toast from 'react-hot-toast';
 import { Loader2 } from 'lucide-react';
 import api from '../lib/api';
 import useEscapeKey from '../hooks/useEscapeKey';
 import Modal, { ModalSection } from './Modal';
+import { notify } from '../lib/notify';
 
 // The opening balance is saved signed: positive = they owe us, negative = we owe them
 const BALANCE_SIDES = [
@@ -74,7 +74,7 @@ export default function PartyFormModal({ party, onClose, onSaved }) {
     setSaving(true);
     try {
       const res = party ? await api.put(`/parties/${party._id}`, payload) : await api.post('/parties', payload);
-      toast.success(party ? 'Party updated' : 'Party added');
+      notify.success(party ? 'Party updated successfully!' : 'Party added successfully!');
       onSaved(res.data);
       onClose();
     } catch (err) {

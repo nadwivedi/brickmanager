@@ -3,10 +3,12 @@ import api from '../lib/api';
 import useEscapeKey from '../hooks/useEscapeKey';
 import Modal from './Modal';
 import AccountPicker, { modeForAccount } from './AccountPicker';
+import DateInput from './DateInput';
 import useAccounts from '../hooks/useAccounts';
 import { NON_NEGATIVE, blankZero, noLeadingZeros } from '../lib/number';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import dayjs from 'dayjs';
+import { notify } from '../lib/notify';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 
@@ -20,7 +22,8 @@ const KINDS = {
     accountLabel: 'Received In', saveLabel: 'Save Receipt', balanceLabel: 'balance after this receipt',
     sign: -1, // money in lowers what they owe us
     noParty: 'Select the party you received money from', noAmount: 'Enter the amount received',
-    saveError: 'Could not save the receipt',
+    saveError: 'Could not save the receipt. Please try again.',
+    savedText: 'Money received recorded successfully!', updatedText: 'Receipt updated successfully!',
   },
   vendor: {
     endpoint: '/vendor-payments', partyKey: 'vendor',
@@ -30,7 +33,8 @@ const KINDS = {
     accountLabel: 'Paid From', saveLabel: 'Save Payment', balanceLabel: 'balance after this payment',
     sign: 1, // money out lowers what we owe them
     noParty: 'Select the party you paid money to', noAmount: 'Enter the amount paid',
-    saveError: 'Could not save the payment',
+    saveError: 'Could not save the payment. Please try again.',
+    savedText: 'Payment recorded successfully!', updatedText: 'Payment updated successfully!',
   },
 };
 
@@ -94,15 +98,16 @@ export default function PartyPaymentModal({ type, parties, partyId, payment, onC
       !party ? kind.noParty :
       !form.date ? 'Select the date' :
       !(amount > 0) ? kind.noAmount : '';
-    if (problem) { alert(problem); return; }
+    if (problem) { notify.warning(problem); return; }
     setSaving(true);
     try {
       const { party: selected, ...rest } = form;
       const data = { ...rest, account: account?._id, mode, [kind.partyKey]: selected, amount };
       await (editing ? api.put(`${kind.endpoint}/${payment._id}`, data) : api.post(kind.endpoint, data));
+      notify.success(editing ? kind.updatedText : kind.savedText);
       onSaved?.();
       onClose();
-    } catch (e) { alert(e.message || kind.saveError); }
+    } catch (e) { notify.error(e.message || kind.saveError); }
     setSaving(false);
   };
 
@@ -125,7 +130,11 @@ export default function PartyPaymentModal({ type, parties, partyId, payment, onC
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_2fr] md:gap-4">
           <div>
             <label className="label">Date</label>
-            <input type="date" className="input" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} />
+            {type === 'vendor' ? (
+              <DateInput value={form.date} onChange={date => setForm(f => ({ ...f, date }))} />
+            ) : (
+              <input type="date" className="input" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} />
+            )}
           </div>
           <div>
             <label className="label">{kind.partyLabel}</label>

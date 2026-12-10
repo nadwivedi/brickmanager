@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
 import { BookOpen, Edit2, Plus, Trash2, Users, HandCoins, Send } from 'lucide-react';
 import dayjs from 'dayjs';
 import api from '../lib/api';
@@ -10,6 +9,8 @@ import SearchInput from '../components/SearchInput';
 import Segmented from '../components/Segmented';
 import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
+import { notify } from '../lib/notify';
+import { confirmAction } from '../lib/confirm';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -42,7 +43,7 @@ export default function PartiesPage() {
         setParties((partiesRes.data || []).sort((a, b) => a.name.localeCompare(b.name)));
         setBalances(balancesRes.data || {});
       })
-      .catch(e => toast.error(e.message || 'Could not load parties'))
+      .catch(e => notify.error(e.message || 'Could not load parties'))
       .finally(() => setLoading(false));
   }, [reload]);
 
@@ -52,12 +53,12 @@ export default function PartiesPage() {
   const setFilter = (key) => setSearchParams(key === 'all' ? {} : { show: key }, { replace: true });
 
   const handleDelete = async (p) => {
-    if (!confirm(`Delete party "${p.name}"? This cannot be undone.`)) return;
+    if (!(await confirmAction({ title: 'Delete party?', message: `"${p.name}" will be deleted. This cannot be undone.`, confirmText: 'Delete' }))) return;
     try {
       await api.delete(`/parties/${p._id}`);
-      toast.success('Party deleted');
+      notify.success('Party deleted successfully');
       setReload(n => n + 1);
-    } catch (e) { toast.error(e.message || 'Could not delete this party', { duration: 6000 }); }
+    } catch (e) { notify.error(e.message || 'Could not delete this party'); }
   };
 
   const countWhere = (test) => parties.filter(p => test(of(p).balance)).length;

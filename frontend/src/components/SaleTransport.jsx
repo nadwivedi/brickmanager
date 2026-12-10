@@ -5,6 +5,7 @@ import OptionPicker from './OptionPicker';
 import { UserRound, Truck, Handshake, MapPin, ArrowRight, Factory } from 'lucide-react';
 import { defaultPlantId } from '../lib/plants';
 import { TRANSPORT_MODES, TRANSPORT_BASES, basisOf, transportCost, saleTransportQty, cleanVehicleNumber } from '../lib/transport';
+import { notify } from '../lib/notify';
 
 // Colour and icon for each kind of vehicle (same colours as the Vehicles list)
 const MODE_LOOK = {
@@ -89,6 +90,7 @@ export default function SaleTransport({ form, onChange, vehicles, parties, plant
         vehicleNumber: v.vehicleNumber, transportLocation: '',
         ...(mode === 'hired' ? { transporter: v.party || adding.transporter } : {}),
       });
+      notify.success(`Vehicle ${v.vehicleNumber} added successfully!`);
       setAdding(null);
     } catch (e) {
       setAdding(a => ({ ...a, saving: false, error: e.message || 'Could not add the vehicle' }));
