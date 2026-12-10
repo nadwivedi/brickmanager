@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import api from '../lib/api';
 import Segmented from '../components/Segmented';
 import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
 import StockAdjustModal from '../components/StockAdjustModal';
-import { ShoppingCart, Hammer, BookOpen, ChevronLeft, Package, ArrowDownToLine, ArrowUpFromLine, Boxes, SlidersHorizontal } from 'lucide-react';
+import { ShoppingCart, Hammer, BookOpen, Package, ArrowDownToLine, ArrowUpFromLine, Boxes, SlidersHorizontal } from 'lucide-react';
 import dayjs from 'dayjs';
+import usePageState from '../hooks/usePageState';
 
 const num = (n) => (n || 0).toLocaleString('en-IN');
 
@@ -33,9 +34,9 @@ export default function StockLedgerPage() {
   const [ledger, setLedger] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [rangeKey, setRangeKey] = useState('all');
-  const [range, setRange] = useState(null); // null = all time, else { from, to }
-  const [custom, setCustom] = useState({ from: dayjs().startOf('month').format(DATE_FMT), to: dayjs().format(DATE_FMT) });
+  const [rangeKey, setRangeKey] = usePageState('rangeKey', 'all');
+  const [range, setRange] = usePageState('range', null); // null = all time, else { from, to }
+  const [custom, setCustom] = usePageState('custom', { from: dayjs().startOf('month').format(DATE_FMT), to: dayjs().format(DATE_FMT) });
   const [adjusting, setAdjusting] = useState(false);
   const [reload, setReload] = useState(0); // bumped after an adjustment to refetch
 
@@ -73,9 +74,6 @@ export default function StockLedgerPage() {
       {/* Header */}
       <div className="page-header">
         <div className="flex items-center gap-3">
-          <Link to="/inventory" className="icon-btn hidden bg-white ring-1 ring-slate-200 lg:block" title="Back to Inventory" aria-label="Back to Inventory">
-            <ChevronLeft size={18} />
-          </Link>
           <div>
             <h1 className="page-title">Stock Ledger{ledger ? ` — ${ledger.material.name}` : ''}</h1>
             <p className="page-subtitle">Purchases, production use and adjustments, with the balance after each · {periodText}</p>

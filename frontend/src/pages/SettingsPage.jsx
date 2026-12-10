@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { NON_NEGATIVE } from '../lib/number';
 import { User, Building2, Bell, Shield, Hammer, Loader2 } from 'lucide-react';
 import { notify } from '../lib/notify';
+import usePageState from '../hooks/usePageState';
 
 const num = (n) => (n || 0).toLocaleString('en-IN');
 
@@ -83,7 +84,7 @@ function ProductionSettings() {
 
 export default function SettingsPage() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState('profile');
+  const [activeTab, setActiveTab] = usePageState('activeTab', 'profile');
 
   const tabs = [
     { key: 'profile', label: 'My Profile', icon: User },

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import api from '../lib/api';
 import Segmented from '../components/Segmented';
 import StatCard from '../components/StatCard';
 import PartyPaymentModal from '../components/PartyPaymentModal';
 import { LoadingState, EmptyState } from '../components/States';
-import { ShoppingCart, HandCoins, Send, BookOpen, ChevronLeft, Scale, ArrowUpRight, ArrowDownLeft, Inbox } from 'lucide-react';
+import { ShoppingCart, HandCoins, Send, BookOpen, Scale, ArrowUpRight, ArrowDownLeft, Inbox } from 'lucide-react';
 import dayjs from 'dayjs';
+import usePageState from '../hooks/usePageState';
 
 const fmt = (n) => `₹${Math.round(Math.abs(n || 0)).toLocaleString('en-IN')}`;
 // "₹12,000 Dr" (they owe you) / "₹8,000 Cr" (you owe them)
@@ -41,9 +42,9 @@ export default function PartyLedgerPage() {
   const [ledger, setLedger] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [rangeKey, setRangeKey] = useState('all');
-  const [range, setRange] = useState(null); // null = all time, else { from, to }
-  const [custom, setCustom] = useState({ from: dayjs().startOf('month').format(DATE_FMT), to: dayjs().format(DATE_FMT) });
+  const [rangeKey, setRangeKey] = usePageState('rangeKey', 'all');
+  const [range, setRange] = usePageState('range', null); // null = all time, else { from, to }
+  const [custom, setCustom] = usePageState('custom', { from: dayjs().startOf('month').format(DATE_FMT), to: dayjs().format(DATE_FMT) });
   const [paying, setPaying] = useState(null); // 'customer' = receive money, 'vendor' = pay money
   const [reload, setReload] = useState(0);
 
@@ -99,9 +100,6 @@ export default function PartyLedgerPage() {
       {/* Header */}
       <div className="page-header">
         <div className="flex min-w-0 items-center gap-3">
-          <Link to="/masters/parties" className="icon-btn shrink-0 bg-white ring-1 ring-slate-200" title="Back to Parties" aria-label="Back to Parties">
-            <ChevronLeft size={18} />
-          </Link>
           <div className="min-w-0">
             <h1 className="page-title truncate">{party?.name || 'Party Ledger'}</h1>
             <p className="page-subtitle truncate">{[party?.mobile, party?.address].filter(Boolean).join(' · ') || 'Party ledger'}</p>

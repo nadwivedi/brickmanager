@@ -11,6 +11,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 import dayjs from 'dayjs';
+import usePageState from '../hooks/usePageState';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 const fmtN = (n) => (n || 0).toLocaleString('en-IN');
@@ -40,10 +41,10 @@ const REPORTS = [
 export default function ReportsPage() {
   const [params, setParams] = useSearchParams();
   const report = REPORTS.some(r => r.key === params.get('report')) ? params.get('report') : 'overview';
-  const [activeTab, setActiveTab] = useState('production');
+  const [activeTab, setActiveTab] = usePageState('activeTab', 'production');
   const [data, setData] = useState(null);
-  const [from, setFrom] = useState(dayjs().startOf('month').format('YYYY-MM-DD'));
-  const [to, setTo] = useState(dayjs().format('YYYY-MM-DD'));
+  const [from, setFrom] = usePageState('from', dayjs().startOf('month').format('YYYY-MM-DD'));
+  const [to, setTo] = usePageState('to', dayjs().format('YYYY-MM-DD'));
 
   useEffect(() => {
     if (report !== 'overview') return;

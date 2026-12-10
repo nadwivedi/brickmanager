@@ -12,6 +12,7 @@ import { Plus, Edit2, Trash2, ShoppingCart, CalendarDays, CreditCard, Scale, Map
 import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
+import usePageState from '../hooks/usePageState';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 const qtyFmt = (n) => (n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -37,8 +38,8 @@ export default function PurchasesPage() {
   const [editing, setEditing] = useState(null); // purchase open in the edit popup
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
+  const [search, setSearch] = usePageState('search', '');
+  const [typeFilter, setTypeFilter] = usePageState('typeFilter', '');
   const manyPlants = hasManyPlants(plants);
 
   const fetchData = async () => {

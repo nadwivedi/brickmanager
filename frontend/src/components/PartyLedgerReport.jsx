@@ -8,6 +8,7 @@ import BalanceCell from './BalanceCell';
 import { LoadingState, EmptyState } from './States';
 import { HandCoins, Send, FileText, ShoppingCart, BookOpen } from 'lucide-react';
 import dayjs from 'dayjs';
+import usePageState from '../hooks/usePageState';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 const day = (d) => dayjs(d).format('D MMM YYYY');
@@ -32,8 +33,8 @@ export default function PartyLedgerReport({ from, to }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('all');
+  const [search, setSearch] = usePageState('partyReport.search', '');
+  const [filter, setFilter] = usePageState('partyReport.filter', 'all');
 
   useEffect(() => {
     setLoading(true);

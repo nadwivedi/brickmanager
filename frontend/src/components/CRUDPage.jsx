@@ -7,6 +7,7 @@ import { LoadingState, EmptyState } from './States';
 import { Plus, Edit2, Trash2, Loader2 } from 'lucide-react';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
+import usePageState from '../hooks/usePageState';
 
 /**
  * Reusable CRUD page
@@ -32,7 +33,7 @@ export default function CRUDPage({ title, subtitle, endpoint, columns, fields, d
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(defaultValues || {});
   const [saving, setSaving] = useState(false);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = usePageState('search', '');
 
   useEscapeKey(showForm && !keepFormOnEscape, () => setShowForm(false));
 

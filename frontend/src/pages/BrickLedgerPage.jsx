@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api from '../lib/api';
 import { hasManyPlants } from '../lib/plants';
 import Segmented from '../components/Segmented';
 import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
-import { Hammer, FileText, BookOpen, ChevronLeft, Package, ArrowUpFromLine, PackageCheck } from 'lucide-react';
+import { Hammer, FileText, BookOpen, Package, ArrowUpFromLine, PackageCheck } from 'lucide-react';
 import dayjs from 'dayjs';
+import usePageState from '../hooks/usePageState';
 
 const num = (n) => (n || 0).toLocaleString('en-IN');
 
@@ -38,9 +39,9 @@ export default function BrickLedgerPage() {
   const [ledger, setLedger] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [rangeKey, setRangeKey] = useState('all');
-  const [range, setRange] = useState(null); // null = all time, else { from, to }
-  const [custom, setCustom] = useState({ from: dayjs().startOf('month').format(DATE_FMT), to: dayjs().format(DATE_FMT) });
+  const [rangeKey, setRangeKey] = usePageState('rangeKey', 'all');
+  const [range, setRange] = usePageState('range', null); // null = all time, else { from, to }
+  const [custom, setCustom] = usePageState('custom', { from: dayjs().startOf('month').format(DATE_FMT), to: dayjs().format(DATE_FMT) });
 
   useEffect(() => {
     api.get('/products').then(res => setProducts(res.data || [])).catch(console.error);
@@ -77,9 +78,6 @@ export default function BrickLedgerPage() {
       {/* Header */}
       <div className="page-header">
         <div className="flex items-center gap-3">
-          <Link to="/inventory" className="icon-btn hidden bg-white ring-1 ring-slate-200 lg:block" title="Back to Inventory" aria-label="Back to Inventory">
-            <ChevronLeft size={18} />
-          </Link>
           <div>
             <h1 className="page-title">Brick Ledger{ledger ? ` — ${ledger.product.name}` : ''}</h1>
             <p className="page-subtitle">

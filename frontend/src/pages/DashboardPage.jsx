@@ -22,6 +22,7 @@ import {
 } from 'recharts';
 import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
+import usePageState from '../hooks/usePageState';
 
 const fmt = (n) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);
 const fmtNum = (n) => new Intl.NumberFormat('en-IN').format(n || 0);
@@ -193,9 +194,9 @@ function CashflowPanel({ flow, periodText }) {
 export default function DashboardPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [rangeKey, setRangeKey] = useState('today');
-  const [range, setRange] = useState(() => ({ from: dayjs().format(DATE_FMT), to: dayjs().format(DATE_FMT) }));
-  const [custom, setCustom] = useState(range);
+  const [rangeKey, setRangeKey] = usePageState('rangeKey', 'today');
+  const [range, setRange] = usePageState('range', () => ({ from: dayjs().format(DATE_FMT), to: dayjs().format(DATE_FMT) }));
+  const [custom, setCustom] = usePageState('custom', range);
   const [popup, setPopup] = useState(null); // quick-action form open on the dashboard
   const [reload, setReload] = useState(0); // bumped after a quick entry is saved, to refresh the figures
   const [parties, setParties] = useState(null); // for the money popups, loaded on first use

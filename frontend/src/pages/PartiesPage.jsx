@@ -11,6 +11,7 @@ import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
+import usePageState from '../hooks/usePageState';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -32,7 +33,7 @@ export default function PartiesPage() {
   const [parties, setParties] = useState([]);
   const [balances, setBalances] = useState({}); // sales, purchases, payments and balance per party id
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = usePageState('search', '');
   const [editing, setEditing] = useState(null); // null = closed, {} = adding, party = editing
   const [reload, setReload] = useState(0);
 

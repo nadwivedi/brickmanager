@@ -5,10 +5,11 @@ import Segmented from '../components/Segmented';
 import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
 import { TransferModal } from '../components/AccountModals';
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, BookOpen, ChevronLeft, HandCoins, Send, ShoppingCart, Trash2, Wallet, Receipt } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, BookOpen, HandCoins, Send, ShoppingCart, Trash2, Wallet, Receipt } from 'lucide-react';
 import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
+import usePageState from '../hooks/usePageState';
 
 const fmt = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 
@@ -43,9 +44,9 @@ export default function AccountLedgerPage() {
   const [ledger, setLedger] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [rangeKey, setRangeKey] = useState('month');
-  const [range, setRange] = useState(() => rangeFor('month'));
-  const [custom, setCustom] = useState(() => rangeFor('month'));
+  const [rangeKey, setRangeKey] = usePageState('rangeKey', 'month');
+  const [range, setRange] = usePageState('range', () => rangeFor('month'));
+  const [custom, setCustom] = usePageState('custom', () => rangeFor('month'));
   const [transferring, setTransferring] = useState(false);
   const [reload, setReload] = useState(0);
 
@@ -94,9 +95,6 @@ export default function AccountLedgerPage() {
     <div className="space-y-4 fade-in md:space-y-5">
       <div className="page-header">
         <div className="flex items-center gap-3">
-          <Link to="/accounts" className="icon-btn hidden bg-white ring-1 ring-slate-200 lg:block" title="Back to Cash & Bank" aria-label="Back to Cash & Bank">
-            <ChevronLeft size={18} />
-          </Link>
           <div>
             <h1 className="page-title flex flex-wrap items-center gap-2">
               {account?.name || 'Account Ledger'}

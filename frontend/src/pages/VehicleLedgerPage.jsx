@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import api from '../lib/api';
 import Segmented from '../components/Segmented';
 import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
-import { ChevronLeft, Truck, Layers, Wallet, Route, BookOpen, Inbox } from 'lucide-react';
+import { Truck, Layers, Wallet, Route, BookOpen, Inbox } from 'lucide-react';
 import { modeLabel } from '../lib/transport';
 import dayjs from 'dayjs';
+import usePageState from '../hooks/usePageState';
 
 const fmt = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 const num = (n) => (n || 0).toLocaleString('en-IN');
@@ -29,9 +30,9 @@ export default function VehicleLedgerPage() {
   const [ledger, setLedger] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [rangeKey, setRangeKey] = useState('all');
-  const [range, setRange] = useState(null); // null = all time, else { from, to }
-  const [custom, setCustom] = useState({ from: dayjs().startOf('month').format(DATE_FMT), to: dayjs().format(DATE_FMT) });
+  const [rangeKey, setRangeKey] = usePageState('rangeKey', 'all');
+  const [range, setRange] = usePageState('range', null); // null = all time, else { from, to }
+  const [custom, setCustom] = usePageState('custom', { from: dayjs().startOf('month').format(DATE_FMT), to: dayjs().format(DATE_FMT) });
 
   useEffect(() => {
     setLoading(true);
@@ -68,9 +69,6 @@ export default function VehicleLedgerPage() {
       {/* Header */}
       <div className="page-header">
         <div className="flex min-w-0 items-center gap-3">
-          <Link to="/masters/vehicles" className="icon-btn shrink-0 bg-white ring-1 ring-slate-200" title="Back to Vehicles" aria-label="Back to Vehicles">
-            <ChevronLeft size={18} />
-          </Link>
           <div className="min-w-0">
             <h1 className="page-title flex flex-wrap items-center gap-2">
               <span className="truncate tracking-wide">{v?.vehicleNumber || 'Vehicle Ledger'}</span>

@@ -13,6 +13,7 @@ import { isCement, bricksPerBag, cementDiff, cementStatus, CEMENT_STATUS, fmtRat
 import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
+import usePageState from '../hooks/usePageState';
 
 const SHIFT_STYLES = {
   full_day: { icon: Sun, cls: 'bg-amber-50 text-amber-700 ring-amber-200' },
@@ -50,12 +51,12 @@ export default function ProductionPage() {
   const [materials, setMaterials] = useState([]);
   const [loading, setLoading] = useState(true);
   const [formEntry, setFormEntry] = useState(undefined); // undefined = closed, null = new entry, else the entry being edited
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
+  const [search, setSearch] = usePageState('search', '');
+  const [page, setPage] = usePageState('page', 1);
   const [totalPages, setTotalPages] = useState(1);
-  const [period, setPeriod] = useState('today');
+  const [period, setPeriod] = usePageState('period', 'today');
   const [overview, setOverview] = useState({ totals: EMPTY, products: [] }); // made, sold and bricks per bag for the period
-  const [productFilter, setProductFilter] = useState(''); // '' = all brick types
+  const [productFilter, setProductFilter] = usePageState('productFilter', ''); // '' = all brick types
   const [cement, setCement] = useState(null); // cement ratios as of today
   const range = periodRange(period);
 

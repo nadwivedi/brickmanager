@@ -1,14 +1,13 @@
 import { useCallback, useState } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Logo from './Logo';
-import { Menu, ChevronLeft } from 'lucide-react';
+import BackButton from './BackButton';
+import { Menu } from 'lucide-react';
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-  const location = useLocation();
-  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -25,16 +24,6 @@ export default function Layout() {
           >
             <Menu size={24} />
           </button>
-          {location.pathname !== '/dashboard' && (
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-              aria-label="Go back"
-            >
-              <ChevronLeft size={24} />
-            </button>
-          )}
         </div>
         <Link to="/dashboard" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
           <Logo />
@@ -45,6 +34,8 @@ export default function Layout() {
       <div className="lg:ml-[260px]">
         <div className="pt-16 lg:pt-0">
           <main className="w-full px-3 pb-8 pt-4 lg:px-6 lg:pt-5">
+            {/* One Back button for every page, at the top left above the page title */}
+            <BackButton className="mb-3" />
             <Outlet />
           </main>
         </div>

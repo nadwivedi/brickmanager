@@ -11,6 +11,7 @@ import { Plus, Edit2, Trash2, HandCoins, Send, CalendarDays, Sun, Banknote, Land
 import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
+import usePageState from '../hooks/usePageState';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 
@@ -50,8 +51,8 @@ export default function PartyPaymentsPage({ type }) {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null); // entry open in the edit popup
-  const [search, setSearch] = useState('');
-  const [accountFilter, setAccountFilter] = useState('');
+  const [search, setSearch] = usePageState('search', '');
+  const [accountFilter, setAccountFilter] = usePageState('accountFilter', '');
 
   const fetchData = async () => {
     setLoading(true);

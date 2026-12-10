@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import ConfirmHost from './components/ConfirmDialog';
+import NavigationMemory from './components/NavigationMemory';
 
 import Layout from './components/Layout';
 import LoginPage from './pages/LoginPage';
@@ -99,6 +100,7 @@ function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
+      <NavigationMemory />
       <AuthProvider>
         <AppRoutes />
         {/* Notifications from lib/notify.jsx draw their own cards; this places and times them,

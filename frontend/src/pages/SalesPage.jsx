@@ -16,6 +16,7 @@ import { Plus, Edit2, Trash2, HandCoins, FileText, CreditCard, Scale, CalendarDa
 import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
+import usePageState from '../hooks/usePageState';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 
@@ -38,8 +39,8 @@ export default function SalesPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null); // invoice open in the edit popup
   const [receiving, setReceiving] = useState(null); // party id the Receive Money popup starts on ('' = none picked)
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
+  const [search, setSearch] = usePageState('search', '');
+  const [typeFilter, setTypeFilter] = usePageState('typeFilter', '');
   const manyPlants = hasManyPlants(plants);
 
   const fetchData = async () => {

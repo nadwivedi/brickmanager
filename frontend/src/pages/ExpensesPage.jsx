@@ -10,6 +10,7 @@ import { Plus, Edit2, Trash2, Wallet } from 'lucide-react';
 import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
+import usePageState from '../hooks/usePageState';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 
@@ -21,8 +22,8 @@ export default function ExpensesPage() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null); // expense open in the edit popup
-  const [search, setSearch] = useState('');
-  const [catFilter, setCatFilter] = useState('');
+  const [search, setSearch] = usePageState('search', '');
+  const [catFilter, setCatFilter] = usePageState('catFilter', '');
   const { accounts } = useAccounts();
   const accountName = (id) => accounts.find(a => a._id === id)?.name;
 

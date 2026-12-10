@@ -7,6 +7,7 @@ import SearchInput from '../components/SearchInput';
 import { LoadingState, EmptyState } from '../components/States';
 import { Hammer, ShoppingCart, FileText, TrendingUp, TrendingDown, DollarSign, Activity } from 'lucide-react';
 import dayjs from 'dayjs';
+import usePageState from '../hooks/usePageState';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 const fmtNum = (n) => (n || 0).toLocaleString('en-IN');
@@ -48,12 +49,12 @@ export default function ActivityPage() {
   const [data, setData] = useState(null);
   const [plants, setPlants] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [rangeKey, setRangeKey] = useState('last7');
-  const [range, setRange] = useState(() => ({ from: dayjs().subtract(6, 'day').format(DATE_FMT), to: dayjs().format(DATE_FMT) }));
-  const [custom, setCustom] = useState(range);
-  const [plant, setPlant] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
-  const [search, setSearch] = useState('');
+  const [rangeKey, setRangeKey] = usePageState('rangeKey', 'last7');
+  const [range, setRange] = usePageState('range', () => ({ from: dayjs().subtract(6, 'day').format(DATE_FMT), to: dayjs().format(DATE_FMT) }));
+  const [custom, setCustom] = usePageState('custom', range);
+  const [plant, setPlant] = usePageState('plant', '');
+  const [typeFilter, setTypeFilter] = usePageState('typeFilter', '');
+  const [search, setSearch] = usePageState('search', '');
 
   useEffect(() => {
     api.get('/plants').then(res => setPlants(res.data || [])).catch(console.error);
