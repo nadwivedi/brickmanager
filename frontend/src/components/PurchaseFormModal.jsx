@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../lib/api';
 import PlantSelect from './PlantSelect';
-import { defaultPlantId } from '../lib/plants';
+import { defaultPlantId, hasManyPlants } from '../lib/plants';
 import useEscapeKey from '../hooks/useEscapeKey';
 import PartyFormModal from './PartyFormModal';
 import Modal, { ModalSection } from './Modal';
@@ -69,7 +69,7 @@ export default function PurchaseFormModal({ purchase, onClose, onSaved }) {
 
   if (!form) {
     return (
-      <Modal title={title} subtitle={subtitle} onClose={onClose} maxWidth="max-w-3xl">
+      <Modal title={title} subtitle={subtitle} onClose={onClose} maxWidth="max-w-[50.5rem]">
         <LoadingState label="Loading form…" />
       </Modal>
     );
@@ -137,7 +137,7 @@ export default function PurchaseFormModal({ purchase, onClose, onSaved }) {
         title={title}
         subtitle={subtitle}
         onClose={onClose}
-        maxWidth="max-w-3xl"
+        maxWidth="max-w-[50.5rem]"
         footer={<>
           <button className="btn-secondary" onClick={onClose}>Cancel</button>
           <button className="btn-primary px-8" onClick={handleSave} disabled={saving}>
@@ -148,22 +148,27 @@ export default function PurchaseFormModal({ purchase, onClose, onSaved }) {
       >
         <ModalSection number={1} title="Purchase Details" tone="blue">
           <div className="space-y-3 md:space-y-4">
-            {/* Equal columns for however many fields show (the plant only shows with more than one plant) */}
-            <div className="grid grid-cols-2 gap-3 md:auto-cols-fr md:grid-flow-col md:gap-4">
+            {/* Date, bill number and party in one row; the party gets the most room for long names */}
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)] md:gap-4">
               <div><label className="label">Date</label><input type="date" className="input" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
               <div><label className="label">Bill Number</label><input className="input" placeholder="Bill no. (optional)" value={form.billNumber} onChange={e => setForm({ ...form, billNumber: e.target.value })} /></div>
-              <PlantSelect className="col-span-2 md:col-span-1" plants={plants} value={form.plant} onChange={plant => setForm({ ...form, plant })} />
-            </div>
-            <div>
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <label className="label mb-0">Party</label>
-                <button type="button" onClick={() => setAddingVendor(true)} className="text-xs font-semibold text-primary-600 hover:underline">+ New Party</button>
+              <div className="col-span-2 md:col-span-1">
+                <div className="mb-1 flex min-h-[1.25rem] items-center justify-between gap-2">
+                  <label className="label mb-0">Party</label>
+                  <button type="button" onClick={() => setAddingVendor(true)} className="text-xs font-semibold text-primary-600 hover:underline">+ New Party</button>
+                </div>
+                <select className="input" value={form.vendor} onChange={e => setForm({ ...form, vendor: e.target.value })}>
+                  <option value="">Select Party</option>
+                  {vendors.map(v => <option key={v._id} value={v._id}>{v.name}{v.mobile ? ` (${v.mobile})` : ''}</option>)}
+                </select>
               </div>
-              <select className="input" value={form.vendor} onChange={e => setForm({ ...form, vendor: e.target.value })}>
-                <option value="">Select Party</option>
-                {vendors.map(v => <option key={v._id} value={v._id}>{v.name}{v.mobile ? ` (${v.mobile})` : ''}</option>)}
-              </select>
             </div>
+            {/* Only shows with more than one plant; lines up under the date */}
+            {hasManyPlants(plants) && (
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)] md:gap-4">
+                <PlantSelect className="col-span-2 md:col-span-1" plants={plants} value={form.plant} onChange={plant => setForm({ ...form, plant })} />
+              </div>
+            )}
           </div>
         </ModalSection>
 
