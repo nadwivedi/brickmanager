@@ -32,6 +32,7 @@ const WALLET_CROP = { x: 145 / 769, y: 110 / 839, w: 480 / 769, h: 530 / 839, ra
 // And the people, pale figures on a light pink panel
 const PEOPLE_CROP = { x: 105 / 800, y: 198 / 760, w: 570 / 800, h: 447 / 760, ratio: 800 / 760 };
 import { LoadingState } from '../components/States';
+import { MaterialArt } from '../components/StockIllustrations';
 import {
   Package,
   AlertTriangle, ShoppingCart, ChevronRight, HandCoins, Send, Layers,
@@ -82,6 +83,120 @@ const AXIS_TICK = { fontSize: 11, fill: '#64748b' };
 const TOOLTIP_STYLE = { borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 10px 25px -12px rgba(15,23,42,0.25)', fontSize: 12 };
 const CHART_BLUE = '#2563eb';
 const CHART_GREEN = '#10b981';
+
+// Card columns: 2 on phones; on tablets all in one row up to 4 items (3 per row beyond that); up to 5 on wide screens
+const STOCK_COLS_SM = { 1: 'sm:grid-cols-1', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4' };
+const STOCK_COLS_XL = { 1: 'xl:grid-cols-1', 2: 'xl:grid-cols-2', 3: 'xl:grid-cols-3', 4: 'xl:grid-cols-4', 5: 'xl:grid-cols-5' };
+
+// Stock Overview pictures, kept in frontend/public, so they are served from the site root
+const stockBricks = '/bricks_icon_v2_transparent.png';
+const stockCement = '/cement_bag_transparent.png';
+const stockSand = '/sand_transparent.png';
+const stockRakhad = '/rakhad_transparent.png';
+
+// Stock Overview pictures for raw materials, picked from the material's name (English, Hinglish or Hindi)
+const MATERIAL_IMAGES = [
+  [/cement|ciment|siment|सीमेंट|सिमेंट/, stockCement],
+  [/sand|reti|ret\b|balu|baalu|रेत|रेती|बालू/, stockSand],
+  [/rakhad|rakh|ash|dust|powder|stone|gravel|gitti|giti|aggregate|chip|राखड़|राख|गिट्टी|पत्थर/, stockRakhad],
+];
+// Counted in bags (bag, bori, katta) means cement, whatever the material is called
+const BAG_UNIT = /^(bags?|bori|boris|katta|kattas|बोरी|कट्टा)$/i;
+const materialImage = (name = '', unit = '') => {
+  const n = name.toLowerCase();
+  return MATERIAL_IMAGES.find(([re]) => re.test(n))?.[1] || (BAG_UNIT.test(unit.trim()) ? stockCement : undefined);
+};
+
+// The first number in a brick type's size or name, e.g. 9 for "9 Inch Brick"
+const brickSize = (p) => parseFloat(String(p.size || '').match(/\d+(\.\d+)?/)?.[0] ?? String(p.name || '').match(/\d+(\.\d+)?/)?.[0]);
+
+/**
+ * What is in stock right now: each brick type (available to sell, as on Inventory → Brick Stock)
+ * and each raw material (current stock, in its unit), with an illustration for each.
+ * Each column opens its ledger.
+ */
+function StockOverview({ reload }) {
+  const [bricks, setBricks] = useState(null);
+  const [materials, setMaterials] = useState(null);
+
+  useEffect(() => {
+    api.get('/stock/bricks').then(res => setBricks(res.data || [])).catch(() => setBricks([]));
+    api.get('/stock/summary').then(res => setMaterials(res.data || [])).catch(() => setMaterials([]));
+  }, [reload]);
+
+  const loading = bricks === null || materials === null;
+  // Inactive brick types are shown only while they still have some history (as on the Brick Stock page)
+  const shownBricks = (bricks || []).filter(r => r.product.isActive !== false || r.produced || r.sold);
+  // Smaller brick types get a slightly smaller stack: 84% for the smallest size, full size for the biggest
+  const sizes = shownBricks.map(r => brickSize(r.product)).filter(n => !Number.isNaN(n));
+  const minSize = Math.min(...sizes), maxSize = Math.max(...sizes);
+  const stackScale = (p) => {
+    const n = brickSize(p);
+    return Number.isNaN(n) || maxSize === minSize ? 1 : 0.84 + 0.16 * ((n - minSize) / (maxSize - minSize));
+  };
+  const items = loading ? [] : [
+    ...shownBricks.map(r => ({
+      key: `b-${r.product._id}`, image: stockBricks, artScale: stackScale(r.product), value: r.available, label: r.product.name,
+      to: `/inventory/bricks/${r.product._id}`,
+    })),
+    ...materials.filter(m => m.isActive !== false).map(m => ({
+      key: `m-${m._id}`, image: materialImage(m.name, m.unit), material: m.name, value: m.currentStock || 0,
+      // Counted in bags reads "Cement Bags"; any other unit goes in brackets, e.g. "Sand (Trolley)"
+      label: /^bags?$/i.test(m.unit || '') ? `${m.name} Bags` : m.unit ? `${m.name} (${m.unit})` : m.name,
+      to: `/inventory/ledger/${m._id}`,
+    })),
+  ];
+  const n = Math.max(1, items.length);
+
+  return (
+    <section className="panel flex h-full flex-col">
+      <div className="panel-header flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-100">
+            <Layers size={18} />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-[#0F1B3D]">Stock Overview</h3>
+            <p className="truncate text-xs text-[#6B7280]">Current stock in your plant</p>
+          </div>
+        </div>
+        <Link to="/inventory" className="flex shrink-0 items-center gap-1 text-xs font-semibold text-primary-600 hover:underline">
+          Inventory <ChevronRight size={14} />
+        </Link>
+      </div>
+
+      {loading ? (
+        <LoadingState label="Loading stock…" />
+      ) : items.length === 0 ? (
+        <p className="flex flex-1 items-center justify-center px-4 py-10 text-center text-sm text-slate-500">
+          Nothing in stock yet. Add brick types and raw materials in Masters.
+        </p>
+      ) : (
+        // Each cell draws a line on its left and top; the grid is pulled 1px up and left (and clipped)
+        // so the outer edges have none, and only the lines between cells show
+        <div className="flex flex-1 overflow-hidden">
+        <div className={`-ml-px -mt-px grid flex-1 auto-rows-fr grid-cols-2 ${STOCK_COLS_SM[n <= 4 ? n : 3]} ${STOCK_COLS_XL[Math.min(5, n)]}`}>
+          {items.map(({ key, image, artScale = 1, material, value, label, to }) => (
+            <Link key={key} to={to} title="Open the ledger" className="group flex flex-col items-center justify-center border-l border-t border-slate-100 bg-white px-2 py-4 text-center transition md:py-5 hover:bg-slate-50">
+              {image ? (
+                // The pictures leave a wide empty margin, so they are drawn larger to match the other columns;
+                // a smaller brick type gets a slightly smaller stack
+                <span className="flex h-12 w-12 items-center justify-center transition-transform group-hover:-translate-y-0.5 md:h-14 md:w-14">
+                  <img src={image} alt="" draggable="false" className="h-full w-full object-contain" style={{ transform: `scale(${(1.55 * artScale).toFixed(3)})` }} />
+                </span>
+              ) : (
+                <MaterialArt name={material} className="h-12 w-12 transition-transform group-hover:-translate-y-0.5 md:h-14 md:w-14" />
+              )}
+              <p className={`mt-1.5 text-xl font-bold leading-tight md:text-2xl ${value < 0 ? 'text-rose-600' : 'text-[#0F1B3D]'}`}>{fmtNum(value)}</p>
+              <p className="mt-0.5 line-clamp-2 text-xs font-medium text-[#6B7280]">{label}</p>
+            </Link>
+          ))}
+        </div>
+        </div>
+      )}
+    </section>
+  );
+}
 
 /**
  * Top parties by what is due, from their ledger balances. Each row opens the party's ledger.
@@ -147,7 +262,7 @@ function CashflowPanel({ flow, periodText }) {
   ].filter(l => l.value > 0);
   const positive = flow.net >= 0;
   return (
-    <section className="panel">
+    <section className="panel flex h-full flex-col">
       <div className="panel-header flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Cashflow</h3>
@@ -157,13 +272,13 @@ function CashflowPanel({ flow, periodText }) {
           Cash & Bank <ChevronRight size={14} />
         </Link>
       </div>
-      <div className="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="grid flex-1 grid-cols-1 divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="p-4">
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <IconBadge icon={ArrowDownLeft} tone="green" size="sm" />
             Money In
           </p>
-          <p className="mt-2 text-2xl font-bold text-emerald-700">{fmt(flow.in)}</p>
+          <p className="mt-2 break-words text-2xl font-bold lg:text-xl xl:text-2xl text-emerald-700">{fmt(flow.in)}</p>
           <p className="mt-1 text-xs text-slate-500">{flow.received > 0 ? 'Received from parties' : 'Nothing received'}</p>
         </div>
         <div className="p-4">
@@ -171,7 +286,7 @@ function CashflowPanel({ flow, periodText }) {
             <IconBadge icon={ArrowUpRight} tone="red" size="sm" />
             Money Out
           </p>
-          <p className="mt-2 text-2xl font-bold text-rose-600">{fmt(flow.out)}</p>
+          <p className="mt-2 break-words text-2xl font-bold lg:text-xl xl:text-2xl text-rose-600">{fmt(flow.out)}</p>
           {outLines.length === 0 ? (
             <p className="mt-1 text-xs text-slate-500">Nothing paid out</p>
           ) : (
@@ -187,7 +302,7 @@ function CashflowPanel({ flow, periodText }) {
             <IconBadge icon={Scale} tone={positive ? 'blue' : 'amber'} size="sm" />
             Net Cashflow
           </p>
-          <p className={`mt-2 text-2xl font-bold ${positive ? 'text-blue-700' : 'text-amber-600'}`}>{flow.net < 0 ? '−' : ''}{fmt(Math.abs(flow.net))}</p>
+          <p className={`mt-2 break-words text-2xl font-bold lg:text-xl xl:text-2xl ${positive ? 'text-blue-700' : 'text-amber-600'}`}>{flow.net < 0 ? '−' : ''}{fmt(Math.abs(flow.net))}</p>
           <p className="mt-1 text-xs text-slate-500">{flow.net > 0 ? 'More came in than went out' : flow.net < 0 ? 'More went out than came in' : 'In and out are equal'}</p>
         </div>
       </div>
@@ -355,7 +470,8 @@ export default function DashboardPage() {
         </Link>
       )}
 
-      {/* Charts */}
+      {/* Production trend with the stock overview beside it: one row, both cards the same height
+          (the stock overview sets it; the chart fills it) */}
       <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
         <ProductionTrendChart
           rows={data?.productionTrend || []}
@@ -368,30 +484,34 @@ export default function DashboardPage() {
             ? `Bricks produced by day, last ${data.productionTrend?.length || 7} days to ${dayjs(data.to).format('D MMM')}`
             : undefined}
         />
-
-        <section className="panel">
-          <div className="panel-header">
-            <h3 className="text-sm font-bold text-slate-900">Sales vs Collections</h3>
-            <p className="text-xs text-slate-500">Invoiced and received {byMonth ? 'by month' : 'by day'}</p>
-          </div>
-          <div className="p-3 md:p-4">
-            <ResponsiveContainer width="100%" height={240}>
-              <LineChart data={data?.salesTrend || []}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="_id" tick={AXIS_TICK} tickFormatter={tickFormat} axisLine={false} tickLine={false} />
-                <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={44} tickFormatter={v => '₹' + (v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v)} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v, n) => [fmt(v), n]} labelFormatter={labelFormat} />
-                <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-                <Line type="monotone" dataKey="sales" stroke={CHART_BLUE} strokeWidth={2} dot={{ r: 3 }} name="Sales" />
-                <Line type="monotone" dataKey="collection" stroke={CHART_GREEN} strokeWidth={2} dot={{ r: 3 }} name="Collection" />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
+        <StockOverview reload={reload} />
       </div>
 
-      {/* Cashflow comes right after the charts */}
+      {/* Sales vs Collections and Cashflow side by side: equal widths, one row, the same height
+          (the chart fills any extra height; Sales takes the whole row if there is no cashflow) */}
+      <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
+      <section className={`panel flex h-full flex-col ${data?.cashflow ? '' : 'lg:col-span-2'}`}>
+        <div className="panel-header">
+          <h3 className="text-sm font-bold text-slate-900">Sales vs Collections</h3>
+          <p className="text-xs text-slate-500">Invoiced and received {byMonth ? 'by month' : 'by day'}</p>
+        </div>
+        <div className="h-[232px] p-3 md:p-4 lg:h-auto lg:min-h-[200px] lg:flex-1">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={data?.salesTrend || []}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+              <XAxis dataKey="_id" tick={AXIS_TICK} tickFormatter={tickFormat} axisLine={false} tickLine={false} />
+              <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={44} tickFormatter={v => '₹' + (v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v)} />
+              <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v, n) => [fmt(v), n]} labelFormatter={labelFormat} />
+              <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+              <Line type="monotone" dataKey="sales" stroke={CHART_BLUE} strokeWidth={2} dot={{ r: 3 }} name="Sales" />
+              <Line type="monotone" dataKey="collection" stroke={CHART_GREEN} strokeWidth={2} dot={{ r: 3 }} name="Collection" />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+
       <CashflowPanel flow={data?.cashflow} periodText={periodText} />
+      </div>
 
       {/* Who owes you and whom you owe, right now (not limited to the date range) */}
       <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">

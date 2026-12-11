@@ -46,13 +46,14 @@ function TrendTooltip({ active, payload, label, labelFormat, series }) {
  * Bricks produced per day/month as stacked bars, one colour per brick type; the bar height is the total.
  * - rows: [{ _id: period, total, [productId]: qty }], types: [{ _id, name }] in creation order
  * - note: replaces the subtitle, e.g. when the chart shows more days than the selected range
+ * Fills the height it is given (e.g. a grid row shared with another card) on wide screens; 240px high otherwise.
  */
 export default function ProductionTrendChart({ rows = [], types = [], byMonth, tickFormat, labelFormat, note }) {
   const { data, series, totals } = seriesFor(types, rows);
   const grandTotal = rows.reduce((t, r) => t + (r.total || 0), 0);
 
   return (
-    <section className="panel">
+    <section className="panel flex h-full flex-col">
       <div className="panel-header">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -76,8 +77,8 @@ export default function ProductionTrendChart({ rows = [], types = [], byMonth, t
           </div>
         )}
       </div>
-      <div className="p-3 md:p-4">
-        <ResponsiveContainer width="100%" height={240}>
+      <div className="h-[272px] p-3 md:p-4 lg:h-auto lg:min-h-[160px] lg:flex-1">
+        <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
             <XAxis dataKey="_id" tick={AXIS_TICK} tickFormatter={tickFormat} axisLine={false} tickLine={false} />
