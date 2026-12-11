@@ -7,6 +7,7 @@ import BrickStock from '../components/BrickStock';
 import { LoadingState, EmptyState } from '../components/States';
 import StockAdjustModal from '../components/StockAdjustModal';
 import { Package, AlertTriangle, CircleCheck, BookOpen, SlidersHorizontal, Layers, Boxes } from 'lucide-react';
+import MaterialIcon from '../components/MaterialIcon';
 
 const TABS = [
   { key: 'bricks', label: 'Bricks', icon: Layers },
@@ -119,7 +120,9 @@ export default function InventoryPage() {
                   const pct = m.lowStockThreshold > 0 ? Math.min(100, (m.currentStock / m.lowStockThreshold) * 100) : 100;
                   return (
                     <tr key={m._id} className="table-row">
-                      <td className="table-cell font-semibold text-slate-800">{m.name}</td>
+                      <td className="table-cell font-semibold text-slate-800">
+                        <span className="flex items-center gap-3"><MaterialIcon name={m.name} unit={m.unit} />{m.name}</span>
+                      </td>
                       <td className="table-cell">{m.unit}</td>
                       <td className="table-cell">
                         <div>

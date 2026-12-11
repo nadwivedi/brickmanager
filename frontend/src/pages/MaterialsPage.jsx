@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import CRUDPage from '../components/CRUDPage';
+import MaterialIcon from '../components/MaterialIcon';
 import api from '../lib/api';
 
 export default function MaterialsPage() {
@@ -16,7 +17,9 @@ export default function MaterialsPage() {
       subtitle={<>Manage fly ash, cement, sand, and other raw materials · <Link to="/masters/units" className="font-semibold text-primary-600 hover:underline">Manage units</Link></>}
       endpoint="/materials"
       columns={[
-        { key: 'name', label: 'Material Name' },
+        { key: 'name', label: 'Material Name', render: r => (
+          <span className="flex items-center gap-3"><MaterialIcon name={r.name} unit={r.unit} />{r.name}</span>
+        )},
         { key: 'unit', label: 'Unit' },
         { key: 'currentStock', label: 'Current Stock', render: r => {
           const isLow = r.currentStock <= r.lowStockThreshold;

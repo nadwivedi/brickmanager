@@ -33,6 +33,7 @@ const WALLET_CROP = { x: 145 / 769, y: 110 / 839, w: 480 / 769, h: 530 / 839, ra
 const PEOPLE_CROP = { x: 105 / 800, y: 198 / 760, w: 570 / 800, h: 447 / 760, ratio: 800 / 760 };
 import { LoadingState } from '../components/States';
 import { MaterialArt } from '../components/StockIllustrations';
+import { stockBricks, materialImage } from '../lib/stockImages';
 import {
   Package,
   AlertTriangle, ShoppingCart, ChevronRight, HandCoins, Send, Layers,
@@ -87,25 +88,6 @@ const CHART_GREEN = '#10b981';
 // Card columns: 2 on phones; on tablets all in one row up to 4 items (3 per row beyond that); up to 5 on wide screens
 const STOCK_COLS_SM = { 1: 'sm:grid-cols-1', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4' };
 const STOCK_COLS_XL = { 1: 'xl:grid-cols-1', 2: 'xl:grid-cols-2', 3: 'xl:grid-cols-3', 4: 'xl:grid-cols-4', 5: 'xl:grid-cols-5' };
-
-// Stock Overview pictures, kept in frontend/public, so they are served from the site root
-const stockBricks = '/bricks_icon_v2_transparent.png';
-const stockCement = '/cement_bag_transparent.png';
-const stockSand = '/sand_transparent.png';
-const stockRakhad = '/rakhad_transparent.png';
-
-// Stock Overview pictures for raw materials, picked from the material's name (English, Hinglish or Hindi)
-const MATERIAL_IMAGES = [
-  [/cement|ciment|siment|सीमेंट|सिमेंट/, stockCement],
-  [/sand|reti|ret\b|balu|baalu|रेत|रेती|बालू/, stockSand],
-  [/rakhad|rakh|ash|dust|powder|stone|gravel|gitti|giti|aggregate|chip|राखड़|राख|गिट्टी|पत्थर/, stockRakhad],
-];
-// Counted in bags (bag, bori, katta) means cement, whatever the material is called
-const BAG_UNIT = /^(bags?|bori|boris|katta|kattas|बोरी|कट्टा)$/i;
-const materialImage = (name = '', unit = '') => {
-  const n = name.toLowerCase();
-  return MATERIAL_IMAGES.find(([re]) => re.test(n))?.[1] || (BAG_UNIT.test(unit.trim()) ? stockCement : undefined);
-};
 
 // The first number in a brick type's size or name, e.g. 9 for "9 Inch Brick"
 const brickSize = (p) => parseFloat(String(p.size || '').match(/\d+(\.\d+)?/)?.[0] ?? String(p.name || '').match(/\d+(\.\d+)?/)?.[0]);
