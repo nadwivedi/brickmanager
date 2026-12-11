@@ -10,11 +10,33 @@ import PurchaseFormModal from '../components/PurchaseFormModal';
 import ExpenseFormModal from '../components/ExpenseFormModal';
 import PartyPaymentModal from '../components/PartyPaymentModal';
 import PartyCell from '../components/PartyCell';
+import IconBadge from '../components/IconBadge';
+import brickIcon from '../assets/Glossy Blue Brick Stack Icon.png';
+import brickDecor from '../assets/Modern Blue Brick Icon Set.png';
+import salesIcon from '../assets/Mint Analytics Icon Duo.png';
+import salesDecor from '../assets/sales.png';
+import collectionsDecor from '../assets/Green Checkmark Success Icon.png';
+import collectionsIcon from '../assets/database_icon_transparent.png';
+import purchasesIcon from '../assets/cart_icon_hd.png';
+import purchasesDecor from '../assets/truck_icon_hd.png';
+import expensesIcon from '../assets/moneybag_icon_transparent.png';
+import expensesDecor from '../assets/wallet_icon_hd.png';
+import duesIcon from '../assets/gavel_icon_hd.png';
+import duesDecor from '../assets/people_icon_hd.png';
+
+// The truck picture is a tall cream panel with the truck in its lower middle: show just the truck,
+// and lighten the cream to white so it disappears on the card
+const TRUCK_CROP = { x: 150 / 928, y: 455 / 1217, w: 660 / 928, h: 465 / 1217, ratio: 928 / 1217 };
+// Same for the wallet, a pale wallet on a light mint panel
+const WALLET_CROP = { x: 145 / 769, y: 110 / 839, w: 480 / 769, h: 530 / 839, ratio: 769 / 839 };
+// And the people, pale figures on a light pink panel
+const PEOPLE_CROP = { x: 105 / 800, y: 198 / 760, w: 570 / 800, h: 447 / 760, ratio: 800 / 760 };
 import { LoadingState } from '../components/States';
 import {
-  Hammer, FileText, Package, DollarSign, TrendingUp,
-  AlertTriangle, Users, ShoppingCart, ChevronRight, HandCoins, Send, Layers,
-  ArrowDownLeft, ArrowUpRight, Scale, Banknote, Landmark
+  Package,
+  AlertTriangle, ShoppingCart, ChevronRight, HandCoins, Send, Layers,
+  ArrowDownLeft, ArrowUpRight, Scale, Banknote, Landmark,
+  Factory, ReceiptIndianRupee, Wallet, BanknoteArrowDown, BanknoteArrowUp
 } from 'lucide-react';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
@@ -43,12 +65,12 @@ const rangeLabel = (from, to) => from === to
 
 // Shortcuts shown under the KPI cards; each opens its form as a popup right here on the dashboard
 const QUICK_ACTIONS = [
-  { popup: 'production', icon: Hammer, label: 'New Production', tone: 'bg-blue-50 text-blue-700 ring-blue-100' },
-  { popup: 'sale', icon: FileText, label: 'New Sale', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-100' },
-  { popup: 'purchase', icon: ShoppingCart, label: 'New Purchase', tone: 'bg-violet-50 text-violet-700 ring-violet-100' },
-  { popup: 'expense', icon: DollarSign, label: 'New Expense', tone: 'bg-amber-50 text-amber-700 ring-amber-100' },
-  { popup: 'receipt', icon: HandCoins, label: 'Money Received', tone: 'bg-teal-50 text-teal-700 ring-teal-100' },
-  { popup: 'payment', icon: Send, label: 'Money Paid', tone: 'bg-rose-50 text-rose-700 ring-rose-100' },
+  { popup: 'production', icon: Factory, label: 'New Production', tone: 'blue' },
+  { popup: 'sale', icon: ReceiptIndianRupee, label: 'New Sale', tone: 'green' },
+  { popup: 'purchase', icon: ShoppingCart, label: 'New Purchase', tone: 'orange' },
+  { popup: 'expense', icon: Wallet, label: 'New Expense', tone: 'lime' },
+  { popup: 'receipt', icon: BanknoteArrowDown, label: 'Money Received', tone: 'purple' },
+  { popup: 'payment', icon: BanknoteArrowUp, label: 'Money Paid', tone: 'red' },
 ];
 
 // The money popups pick from the party list, which the dashboard fetches when one is opened
@@ -72,9 +94,7 @@ function DuesPanel({ kind, rows = [], total = 0, count = 0 }) {
     <section className="panel flex flex-col">
       <div className="panel-header flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${collect ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : 'bg-rose-50 text-rose-700 ring-rose-100'}`}>
-            <Icon size={18} />
-          </span>
+          <IconBadge icon={Icon} tone={collect ? 'green' : 'red'} size="sm" />
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-slate-900">{collect ? 'To Collect' : 'To Pay'}</h3>
             <p className="truncate text-xs text-slate-500">{collect ? 'Parties who owe you the most' : 'Parties you owe the most'}</p>
@@ -140,7 +160,7 @@ function CashflowPanel({ flow, periodText }) {
       <div className="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="p-4">
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100"><ArrowDownLeft size={16} /></span>
+            <IconBadge icon={ArrowDownLeft} tone="green" size="sm" />
             Money In
           </p>
           <p className="mt-2 text-2xl font-bold text-emerald-700">{fmt(flow.in)}</p>
@@ -148,7 +168,7 @@ function CashflowPanel({ flow, periodText }) {
         </div>
         <div className="p-4">
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-100"><ArrowUpRight size={16} /></span>
+            <IconBadge icon={ArrowUpRight} tone="red" size="sm" />
             Money Out
           </p>
           <p className="mt-2 text-2xl font-bold text-rose-600">{fmt(flow.out)}</p>
@@ -164,7 +184,7 @@ function CashflowPanel({ flow, periodText }) {
         </div>
         <div className="p-4">
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <span className={`flex h-7 w-7 items-center justify-center rounded-lg ring-1 ring-inset ${positive ? 'bg-blue-50 text-blue-700 ring-blue-100' : 'bg-amber-50 text-amber-700 ring-amber-100'}`}><Scale size={16} /></span>
+            <IconBadge icon={Scale} tone={positive ? 'blue' : 'amber'} size="sm" />
             Net Cashflow
           </p>
           <p className={`mt-2 text-2xl font-bold ${positive ? 'text-blue-700' : 'text-amber-600'}`}>{flow.net < 0 ? '−' : ''}{fmt(Math.abs(flow.net))}</p>
@@ -239,12 +259,12 @@ export default function DashboardPage() {
   const labelFormat = d => byMonth ? dayjs(d).format('MMMM YYYY') : dayjs(d).format('DD MMM YYYY');
 
   const kpis = [
-    { icon: Hammer, label: 'Production', value: fmtNum(data?.production) + ' pcs', tone: 'blue', hint: `Bricks produced · ${periodText}` },
-    { icon: FileText, label: 'Sales', value: fmt(data?.sales), tone: 'emerald', hint: `Total invoiced · ${periodText}` },
-    { icon: TrendingUp, label: 'Collections', value: fmt(data?.collection), tone: 'teal', hint: `Payments received · ${periodText}` },
-    { icon: ShoppingCart, label: 'Purchases', value: fmt(data?.purchases), tone: 'indigo', hint: `Raw materials bought · ${periodText}` },
-    { icon: DollarSign, label: 'Expenses', value: fmt(data?.expenses), tone: 'amber', hint: `Total spent · ${periodText}` },
-    { icon: Users, label: 'Outstanding Dues', value: fmt(data?.outstanding), tone: 'rose', hint: 'What parties owe you now, from their ledgers' },
+    { image: brickIcon, label: 'Production', value: fmtNum(data?.production) + ' pcs', tone: 'blue', decorImage: brickDecor, hint: `Bricks produced · ${periodText}` },
+    { image: salesIcon, imageZoom: 1.2, label: 'Sales', value: fmt(data?.sales), tone: 'emerald', decorImage: salesDecor, decorOpacity: 0.15, decorWidth: [48, 60], hint: `Total invoiced · ${periodText}` },
+    { image: collectionsIcon, imageZoom: 1.5, label: 'Collections', value: fmt(data?.collection), tone: 'violet', decorImage: collectionsDecor, decorOpacity: 0.15, decorWidth: [48, 60], hint: `Payments received · ${periodText}` },
+    { image: purchasesIcon, imageZoom: 1.25, imageShiftY: 4.7, label: 'Purchases', value: fmt(data?.purchases), tone: 'orange', decorImage: purchasesDecor, decorCrop: TRUCK_CROP, decorFilter: 'brightness(1.11)', decorOpacity: 1, decorWidth: [56, 76], hint: `Raw materials bought · ${periodText}` },
+    { image: expensesIcon, imageZoom: 2, imageShiftX: -5.7, imageShiftY: 0.7, label: 'Expenses', value: fmt(data?.expenses), tone: 'lime', decorImage: expensesDecor, decorCrop: WALLET_CROP, decorFilter: 'brightness(1.11)', decorOpacity: 1, decorWidth: [48, 60], hint: `Total spent · ${periodText}` },
+    { image: duesIcon, imageZoom: 1.6, imageShiftY: 3.3, label: 'Outstanding Dues', value: fmt(data?.outstanding), tone: 'rose', decorImage: duesDecor, decorCrop: PEOPLE_CROP, decorFilter: 'brightness(1.1)', decorOpacity: 1, decorWidth: [56, 76], hint: 'What parties owe you now, from their ledgers' },
   ];
 
   return (
@@ -298,7 +318,7 @@ export default function DashboardPage() {
             to="/inventory"
             className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-bold text-white shadow-sm ring-1 ring-inset ring-white/35 transition hover:bg-white/25 md:text-sm"
           >
-            <Layers size={16} />
+            <IconBadge icon={Layers} tone="sky" size="sm" className="-my-1 -ml-1.5 h-7 w-7" />
             Brick Stock
           </Link>
         </div>
@@ -311,9 +331,7 @@ export default function DashboardPage() {
               onClick={() => openPopup(key)}
               className="group flex items-center gap-2 rounded-xl bg-white p-2 text-left shadow-sm transition hover:bg-primary-50 hover:shadow-md xl:flex-col xl:gap-1 xl:px-1 xl:text-center 2xl:flex-row 2xl:gap-2 2xl:px-2 2xl:text-left"
             >
-              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${tone}`}>
-                <Icon size={17} />
-              </span>
+              <IconBadge icon={Icon} tone={tone} size="sm" />
               <span className="min-w-0 text-[13.5px] font-semibold leading-tight text-slate-700 group-hover:text-slate-900 xl:text-[12.5px] 2xl:text-[13.5px]">{label}</span>
             </button>
           ))}
@@ -323,9 +341,7 @@ export default function DashboardPage() {
       {/* Low stock alert */}
       {data?.lowStockCount > 0 && (
         <Link to="/low-stock" className="flex items-center gap-3 rounded-xl border-2 border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 px-4 py-3 transition hover:border-amber-300">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white">
-            <AlertTriangle size={20} />
-          </span>
+          <IconBadge icon={AlertTriangle} tone="amber" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold text-slate-800">
               {data.lowStockCount} raw material{data.lowStockCount > 1 ? 's' : ''} running low
@@ -408,9 +424,7 @@ export default function DashboardPage() {
                   <tr key={i} className="table-row">
                     <td className="table-cell">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-100">
-                          <Package size={18} />
-                        </span>
+                        <IconBadge icon={Package} tone="amber" size="sm" />
                         <span className="font-semibold text-slate-800">{m.name}</span>
                       </div>
                     </td>
