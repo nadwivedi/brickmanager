@@ -6,15 +6,15 @@ import { canGoBack, parentPath } from '../lib/history';
  * The app's Back button, shown once by Layout above every page.
  * - Came from another page of the app: goes back to it, exactly as it was left.
  * - Opened directly (link, bookmark, new tab): goes to the page one level up, or the dashboard.
- * Never steps back onto the login page or out of the app. Hidden on the dashboard when
- * there is nowhere to go back to.
+ * Never steps back onto the login page or out of the app. Never shown on the dashboard.
  */
 export default function BackButton({ className = '' }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const history = canGoBack();
   const parent = parentPath(pathname);
-  if (!history && !parent) return null;
+  // Never on the dashboard; elsewhere only when there is somewhere to go back to
+  if (pathname === '/dashboard' || (!history && !parent)) return null;
 
   const goBack = () => (history ? navigate(-1) : navigate(parent, { replace: true }));
 

@@ -404,37 +404,6 @@ export default function DashboardPage() {
         {kpis.map(kpi => <StatCard key={kpi.label} {...kpi} />)}
       </section>
 
-      {/* Quick actions: the app's blue as a band of colour, with white tiles on it (as in the crusher app) */}
-      <section className="panel bg-gradient-to-r from-primary-700 to-primary-600 ring-primary-700">
-        <div className="panel-header flex flex-wrap items-center justify-between gap-2 border-white/15 py-3">
-          <div>
-            <h3 className="text-sm font-bold text-white">Quick Actions</h3>
-            <p className="text-xs text-primary-100">Add today's entries straight from the dashboard</p>
-          </div>
-          <Link
-            to="/inventory"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-bold text-white shadow-sm ring-1 ring-inset ring-white/35 transition hover:bg-white/25 md:text-sm"
-          >
-            <IconBadge icon={Layers} tone="sky" size="sm" className="-my-1 -ml-1.5 h-7 w-7" />
-            Brick Stock
-          </Link>
-        </div>
-        {/* Wide screens get all six in one row, with the icon above the label while the row is tight */}
-        <div className="grid grid-cols-2 gap-2 p-2.5 sm:grid-cols-3 md:gap-2.5 md:p-3 lg:grid-cols-3 xl:grid-cols-6">
-          {QUICK_ACTIONS.map(({ popup: key, icon: Icon, label, tone }) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => openPopup(key)}
-              className="group flex items-center gap-2 rounded-xl bg-white p-2 text-left shadow-sm transition hover:bg-primary-50 hover:shadow-md xl:flex-col xl:gap-1 xl:px-1 xl:text-center 2xl:flex-row 2xl:gap-2 2xl:px-2 2xl:text-left"
-            >
-              <IconBadge icon={Icon} tone={tone} size="sm" />
-              <span className="min-w-0 text-[13.5px] font-semibold leading-tight text-slate-700 group-hover:text-slate-900 xl:text-[12.5px] 2xl:text-[13.5px]">{label}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
       {/* Low stock alert */}
       {data?.lowStockCount > 0 && (
         <Link to="/low-stock" className="flex items-center gap-3 rounded-xl border-2 border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 px-4 py-3 transition hover:border-amber-300">
@@ -452,21 +421,45 @@ export default function DashboardPage() {
         </Link>
       )}
 
-      {/* Production trend with the stock overview beside it: one row, both cards the same height
-          (the stock overview sets it; the chart fills it) */}
+      {/* Quick actions: a deep navy-to-royal-blue band with white tiles on it */}
+      <section className="panel relative bg-gradient-to-br from-[#0a1a44] via-[#11307a] to-[#1d4ed8] shadow-lg shadow-blue-950/25 ring-[#0a1a44]">
+        {/* Depth: a soft light in the top right, a faint glow at the bottom left and a thin top highlight */}
+        <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-blue-400/20 blur-3xl" />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-16 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+        <div className="panel-header relative flex flex-wrap items-center justify-between gap-2 border-white/10 py-3">
+          <div>
+            <h3 className="text-sm font-bold text-white">Quick Actions</h3>
+            <p className="text-xs text-blue-100/80">Add today's entries straight from the dashboard</p>
+          </div>
+          <Link
+            to="/inventory"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-bold text-white shadow-sm ring-1 ring-inset ring-white/25 backdrop-blur-sm transition hover:bg-white/20 hover:ring-white/40 md:text-sm"
+          >
+            <IconBadge icon={Layers} tone="sky" size="sm" className="-my-1 -ml-1.5 h-7 w-7" />
+            Brick Stock
+          </Link>
+        </div>
+        {/* Wide screens get all six in one row, with the icon above the label while the row is tight */}
+        <div className="relative grid grid-cols-2 gap-2 p-2.5 sm:grid-cols-3 md:gap-2.5 md:p-3 lg:grid-cols-3 xl:grid-cols-6">
+          {QUICK_ACTIONS.map(({ popup: key, icon: Icon, label, tone }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => openPopup(key)}
+              className="group flex items-center gap-2 rounded-xl bg-white p-2 text-left shadow-md shadow-blue-950/20 ring-1 ring-inset ring-white/60 transition duration-200 hover:-translate-y-0.5 hover:bg-blue-50 hover:shadow-lg hover:shadow-blue-950/35 hover:ring-blue-200 xl:flex-col xl:gap-1 xl:px-1 xl:text-center 2xl:flex-row 2xl:gap-2 2xl:px-2 2xl:text-left"
+            >
+              <IconBadge icon={Icon} tone={tone} size="sm" />
+              <span className="min-w-0 text-[13.5px] font-semibold leading-tight text-slate-700 group-hover:text-slate-900 xl:text-[12.5px] 2xl:text-[13.5px]">{label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Who owes you and whom you owe, right now (not limited to the date range) */}
       <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
-        <ProductionTrendChart
-          rows={data?.productionTrend || []}
-          types={data?.productionTypes || []}
-          byMonth={byMonth}
-          tickFormat={tickFormat}
-          labelFormat={labelFormat}
-          // Today / Yesterday still show a week, so the day can be compared with the ones before
-          note={data?.productionTrendFrom && data.productionTrendFrom < data.from
-            ? `Bricks produced by day, last ${data.productionTrend?.length || 7} days to ${dayjs(data.to).format('D MMM')}`
-            : undefined}
-        />
-        <StockOverview reload={reload} />
+        <DuesPanel kind="collect" rows={data?.dues?.topReceivable} total={data?.dues?.receivable} count={data?.dues?.receivableCount} />
+        <DuesPanel kind="pay" rows={data?.dues?.topPayable} total={data?.dues?.payable} count={data?.dues?.payableCount} />
       </div>
 
       {/* Sales vs Collections and Cashflow side by side: equal widths, one row, the same height
@@ -493,12 +486,6 @@ export default function DashboardPage() {
       </section>
 
       <CashflowPanel flow={data?.cashflow} periodText={periodText} />
-      </div>
-
-      {/* Who owes you and whom you owe, right now (not limited to the date range) */}
-      <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
-        <DuesPanel kind="collect" rows={data?.dues?.topReceivable} total={data?.dues?.receivable} count={data?.dues?.receivableCount} />
-        <DuesPanel kind="pay" rows={data?.dues?.topPayable} total={data?.dues?.payable} count={data?.dues?.payableCount} />
       </div>
 
       {/* Low stock table */}
@@ -540,6 +527,23 @@ export default function DashboardPage() {
           </div>
         </section>
       )}
+
+      {/* Production trend with the stock overview beside it: one row, both cards the same height
+          (the stock overview sets it; the chart fills it) */}
+      <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
+        <ProductionTrendChart
+          rows={data?.productionTrend || []}
+          types={data?.productionTypes || []}
+          byMonth={byMonth}
+          tickFormat={tickFormat}
+          labelFormat={labelFormat}
+          // Today / Yesterday still show a week, so the day can be compared with the ones before
+          note={data?.productionTrendFrom && data.productionTrendFrom < data.from
+            ? `Bricks produced by day, last ${data.productionTrend?.length || 7} days to ${dayjs(data.to).format('D MMM')}`
+            : undefined}
+        />
+        <StockOverview reload={reload} />
+      </div>
       </div>
       )}
 
