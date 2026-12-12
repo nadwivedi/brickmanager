@@ -4,9 +4,11 @@ import api from '../lib/api';
 import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
 import { AccountFormModal, TransferModal } from '../components/AccountModals';
-import { ArrowLeftRight, Banknote, BookOpen, Landmark, Pencil, Plus, Star, Trash2, Wallet } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
+import AppIcon from '../components/AppIcon';
+import { APP_ICONS } from '../lib/appIcons';
 
 const fmt = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 
@@ -75,15 +77,15 @@ export default function AccountsPage() {
       </div>
 
       {error ? (
-        <section className="panel"><EmptyState icon={Wallet} title="Could not load accounts" hint={error} /></section>
+        <section className="panel"><EmptyState icon={APP_ICONS.wallet} title="Could not load accounts" hint={error} /></section>
       ) : !summary ? (
         <LoadingState label="Loading accounts…" />
       ) : (
         <>
           <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:gap-4">
-            <StatCard icon={Wallet} label="Total Balance" hint={`Across ${accounts.length} account${accounts.length === 1 ? '' : 's'}`} value={fmt(summary.totalBalance)} tone="blue" />
-            <StatCard icon={Banknote} label="Cash in Hand" hint="All cash books" value={fmt(summary.cashBalance)} tone="emerald" />
-            <StatCard icon={Landmark} label="In Bank" hint="All bank accounts" value={fmt(summary.bankBalance)} tone="indigo" />
+            <StatCard icon={APP_ICONS.wallet} label="Total Balance" hint={`Across ${accounts.length} account${accounts.length === 1 ? '' : 's'}`} value={fmt(summary.totalBalance)} tone="blue" />
+            <StatCard icon={APP_ICONS.cash} label="Cash in Hand" hint="All cash books" value={fmt(summary.cashBalance)} tone="emerald" />
+            <StatCard icon={APP_ICONS.bank} label="In Bank" hint="All bank accounts" value={fmt(summary.bankBalance)} tone="indigo" />
           </section>
 
           <section className="panel">
@@ -105,14 +107,12 @@ export default function AccountsPage() {
                 </thead>
                 <tbody>
                   {accounts.map(a => {
-                    const Icon = a.type === 'cash' ? Banknote : Landmark;
+                    const icon = a.type === 'cash' ? APP_ICONS.cash : APP_ICONS.bank;
                     return (
                       <tr key={a._id} className="table-row cursor-pointer" onClick={() => navigate(`/accounts/${a._id}`)}>
                         <td className="table-cell">
                           <div className="flex items-center gap-3">
-                            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${a.type === 'cash' ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : 'bg-indigo-50 text-indigo-700 ring-indigo-100'}`}>
-                              <Icon size={18} />
-                            </span>
+                            <AppIcon icon={icon} size="sm" />
                             <div className="min-w-0">
                               <p className="flex items-center gap-1.5 font-semibold text-slate-800">
                                 {a.name}

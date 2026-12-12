@@ -11,17 +11,12 @@ import ExpenseFormModal from '../components/ExpenseFormModal';
 import PartyPaymentModal from '../components/PartyPaymentModal';
 import PartyCell from '../components/PartyCell';
 import IconBadge from '../components/IconBadge';
-import brickIcon from '../assets/Glossy Blue Brick Stack Icon.png';
+import { APP_ICONS } from '../lib/appIcons';
 import brickDecor from '../assets/Modern Blue Brick Icon Set.png';
-import salesIcon from '../assets/Mint Analytics Icon Duo.png';
 import salesDecor from '../assets/sales.png';
 import collectionsDecor from '../assets/Green Checkmark Success Icon.png';
-import collectionsIcon from '../assets/database_icon_transparent.png';
-import purchasesIcon from '../assets/cart_icon_hd.png';
 import purchasesDecor from '../assets/truck_icon_hd.png';
-import expensesIcon from '../assets/moneybag_icon_transparent.png';
 import expensesDecor from '../assets/wallet_icon_hd.png';
-import duesIcon from '../assets/gavel_icon_hd.png';
 import duesDecor from '../assets/people_icon_hd.png';
 
 // The truck picture is a tall cream panel with the truck in its lower middle: show just the truck,
@@ -80,9 +75,9 @@ const PAYMENT_TYPES = { receipt: 'customer', payment: 'vendor' };
 
 
 // Shared chart styling
-const AXIS_TICK = { fontSize: 11, fill: '#64748b' };
-const TOOLTIP_STYLE = { borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 10px 25px -12px rgba(15,23,42,0.25)', fontSize: 12 };
-const CHART_BLUE = '#2563eb';
+const AXIS_TICK = { fontSize: 11, fill: 'var(--chart-tick)' };
+const TOOLTIP_STYLE = { borderRadius: 12, background: 'var(--chart-tooltip)', border: '1px solid var(--chart-grid)', boxShadow: '0 10px 25px -12px rgba(15,23,42,0.25)', fontSize: 12 };
+const CHART_BLUE = 'var(--chart-blue)';
 const CHART_GREEN = '#10b981';
 
 // Card columns: 2 on phones; on tablets all in one row up to 4 items (3 per row beyond that); up to 5 on wide screens
@@ -134,12 +129,12 @@ function StockOverview({ reload }) {
     <section className="panel flex h-full flex-col">
       <div className="panel-header flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-100">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] dark:text-blue-600 ring-1 ring-inset ring-blue-100">
             <Layers size={18} />
           </span>
           <div className="min-w-0">
-            <h3 className="text-sm font-bold text-[#0F1B3D]">Stock Overview</h3>
-            <p className="truncate text-xs text-[#6B7280]">Current stock in your plant</p>
+            <h3 className="text-sm font-bold text-[#0F1B3D] dark:text-slate-900">Stock Overview</h3>
+            <p className="truncate text-xs text-[#6B7280] dark:text-slate-500">Current stock in your plant</p>
           </div>
         </div>
         <Link to="/inventory" className="flex shrink-0 items-center gap-1 text-xs font-semibold text-primary-600 hover:underline">
@@ -169,8 +164,8 @@ function StockOverview({ reload }) {
               ) : (
                 <MaterialArt name={material} className="h-12 w-12 transition-transform group-hover:-translate-y-0.5 md:h-14 md:w-14" />
               )}
-              <p className={`mt-1.5 text-xl font-bold leading-tight md:text-2xl ${value < 0 ? 'text-rose-600' : 'text-[#0F1B3D]'}`}>{fmtNum(value)}</p>
-              <p className="mt-0.5 line-clamp-2 text-xs font-medium text-[#6B7280]">{label}</p>
+              <p className={`mt-1.5 text-xl font-bold leading-tight md:text-2xl ${value < 0 ? 'text-rose-600' : 'text-[#0F1B3D] dark:text-slate-900'}`}>{fmtNum(value)}</p>
+              <p className="mt-0.5 line-clamp-2 text-xs font-medium text-[#6B7280] dark:text-slate-500">{label}</p>
             </Link>
           ))}
         </div>
@@ -356,12 +351,12 @@ export default function DashboardPage() {
   const labelFormat = d => byMonth ? dayjs(d).format('MMMM YYYY') : dayjs(d).format('DD MMM YYYY');
 
   const kpis = [
-    { image: brickIcon, label: 'Production', value: fmtNum(data?.production) + ' pcs', tone: 'blue', decorImage: brickDecor, hint: `Bricks produced · ${periodText}` },
-    { image: salesIcon, imageZoom: 1.2, label: 'Sales', value: fmt(data?.sales), tone: 'emerald', decorImage: salesDecor, decorOpacity: 0.15, decorWidth: [48, 60], hint: `Total invoiced · ${periodText}` },
-    { image: collectionsIcon, imageZoom: 1.5, label: 'Collections', value: fmt(data?.collection), tone: 'violet', decorImage: collectionsDecor, decorOpacity: 0.15, decorWidth: [48, 60], hint: `Payments received · ${periodText}` },
-    { image: purchasesIcon, imageZoom: 1.25, imageShiftY: 4.7, label: 'Purchases', value: fmt(data?.purchases), tone: 'orange', decorImage: purchasesDecor, decorCrop: TRUCK_CROP, decorFilter: 'brightness(1.11)', decorOpacity: 1, decorWidth: [56, 76], hint: `Raw materials bought · ${periodText}` },
-    { image: expensesIcon, imageZoom: 2, imageShiftX: -5.7, imageShiftY: 0.7, label: 'Expenses', value: fmt(data?.expenses), tone: 'lime', decorImage: expensesDecor, decorCrop: WALLET_CROP, decorFilter: 'brightness(1.11)', decorOpacity: 1, decorWidth: [48, 60], hint: `Total spent · ${periodText}` },
-    { image: duesIcon, imageZoom: 1.6, imageShiftY: 3.3, label: 'Outstanding Dues', value: fmt(data?.outstanding), tone: 'rose', decorImage: duesDecor, decorCrop: PEOPLE_CROP, decorFilter: 'brightness(1.1)', decorOpacity: 1, decorWidth: [56, 76], hint: 'What parties owe you now, from their ledgers' },
+    { icon: APP_ICONS.production, label: 'Production', value: fmtNum(data?.production) + ' pcs', tone: 'blue', decorImage: brickDecor, hint: `Bricks produced · ${periodText}` },
+    { icon: APP_ICONS.sales, label: 'Sales', value: fmt(data?.sales), tone: 'emerald', decorImage: salesDecor, decorOpacity: 0.15, decorWidth: [48, 60], hint: `Total invoiced · ${periodText}` },
+    { icon: APP_ICONS.collections, label: 'Collections', value: fmt(data?.collection), tone: 'violet', decorImage: collectionsDecor, decorOpacity: 0.15, decorWidth: [48, 60], hint: `Payments received · ${periodText}` },
+    { icon: APP_ICONS.purchases, label: 'Purchases', value: fmt(data?.purchases), tone: 'orange', decorImage: purchasesDecor, decorCrop: TRUCK_CROP, decorFilter: 'brightness(1.11)', decorOpacity: 1, decorWidth: [56, 76], hint: `Raw materials bought · ${periodText}` },
+    { icon: APP_ICONS.expenses, label: 'Expenses', value: fmt(data?.expenses), tone: 'lime', decorImage: expensesDecor, decorCrop: WALLET_CROP, decorFilter: 'brightness(1.11)', decorOpacity: 1, decorWidth: [48, 60], hint: `Total spent · ${periodText}` },
+    { icon: APP_ICONS.dues, label: 'Outstanding Dues', value: fmt(data?.outstanding), tone: 'rose', decorImage: duesDecor, decorCrop: PEOPLE_CROP, decorFilter: 'brightness(1.1)', decorOpacity: 1, decorWidth: [56, 76], hint: 'What parties owe you now, from their ledgers' },
   ];
 
   return (
@@ -426,7 +421,7 @@ export default function DashboardPage() {
         {/* Depth: a soft light in the top right, a faint glow at the bottom left and a thin top highlight */}
         <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-blue-400/20 blur-3xl" />
         <span aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-16 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl" />
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#fff]/30 to-transparent" />
         <div className="panel-header relative flex flex-wrap items-center justify-between gap-2 border-white/10 py-3">
           <div>
             <h3 className="text-sm font-bold text-white">Quick Actions</h3>
@@ -434,7 +429,7 @@ export default function DashboardPage() {
           </div>
           <Link
             to="/inventory"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-bold text-white shadow-sm ring-1 ring-inset ring-white/25 backdrop-blur-sm transition hover:bg-white/20 hover:ring-white/40 md:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#fff]/10 px-3.5 py-2 text-xs font-bold text-white shadow-sm ring-1 ring-inset ring-white/25 backdrop-blur-sm transition hover:bg-[#fff]/20 hover:ring-white/40 md:text-sm"
           >
             <IconBadge icon={Layers} tone="sky" size="sm" className="-my-1 -ml-1.5 h-7 w-7" />
             Brick Stock
@@ -447,7 +442,7 @@ export default function DashboardPage() {
               key={label}
               type="button"
               onClick={() => openPopup(key)}
-              className="group flex items-center gap-2 rounded-xl bg-white p-2 text-left shadow-md shadow-blue-950/20 ring-1 ring-inset ring-white/60 transition duration-200 hover:-translate-y-0.5 hover:bg-blue-50 hover:shadow-lg hover:shadow-blue-950/35 hover:ring-blue-200 xl:flex-col xl:gap-1 xl:px-1 xl:text-center 2xl:flex-row 2xl:gap-2 2xl:px-2 2xl:text-left"
+              className="group flex items-center gap-2 rounded-xl bg-white p-2 text-left shadow-md shadow-blue-950/20 ring-1 ring-inset ring-white/60 transition dark:ring-white/10 duration-200 hover:-translate-y-0.5 hover:bg-blue-50 hover:shadow-lg hover:shadow-blue-950/35 hover:ring-blue-200 xl:flex-col xl:gap-1 xl:px-1 xl:text-center 2xl:flex-row 2xl:gap-2 2xl:px-2 2xl:text-left"
             >
               <IconBadge icon={Icon} tone={tone} size="sm" />
               <span className="min-w-0 text-[13.5px] font-semibold leading-tight text-slate-700 group-hover:text-slate-900 xl:text-[12.5px] 2xl:text-[13.5px]">{label}</span>
@@ -473,7 +468,7 @@ export default function DashboardPage() {
         <div className="h-[232px] p-3 md:p-4 lg:h-auto lg:min-h-[200px] lg:flex-1">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data?.salesTrend || []}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
               <XAxis dataKey="_id" tick={AXIS_TICK} tickFormatter={tickFormat} axisLine={false} tickLine={false} />
               <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={44} tickFormatter={v => '₹' + (v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v)} />
               <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v, n) => [fmt(v), n]} labelFormatter={labelFormat} />

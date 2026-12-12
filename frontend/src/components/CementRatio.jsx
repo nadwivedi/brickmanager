@@ -3,6 +3,7 @@ import { EmptyState } from './States';
 import {
   CEMENT_TOLERANCE, CEMENT_STATUS, cementDiff, cementStatus, fmtRatio, diffText, baselineOf,
 } from '../lib/cement';
+import { APP_ICONS } from '../lib/appIcons';
 
 const PERIODS = [
   { key: 'last30', label: 'Last 30 days avg' },
@@ -62,9 +63,9 @@ export default function CementRatioPanel({ data }) {
         </p>
       </div>
       {!data ? null : data.cement.length === 0 ? (
-        <EmptyState icon={Gauge} title="No cement material yet" hint='Add a raw material named "Cement" and record it in production entries.' />
+        <EmptyState icon={APP_ICONS.materials} title="No cement material yet" hint='Add a raw material named "Cement" and record it in production entries.' />
       ) : products.length === 0 ? (
-        <EmptyState icon={Gauge} title="No cement recorded yet" hint="Add cement under Materials Consumed when you enter production." />
+        <EmptyState icon={APP_ICONS.materials} title="No cement recorded yet" hint="Add cement under Materials Consumed when you enter production." />
       ) : (
         <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 md:gap-4 md:p-5 xl:grid-cols-3">
           {products.map(r => {

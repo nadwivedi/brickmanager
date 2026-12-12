@@ -8,11 +8,12 @@ import SearchInput from '../components/SearchInput';
 import StatCard from '../components/StatCard';
 import PartyCell from '../components/PartyCell';
 import { LoadingState, EmptyState } from '../components/States';
-import { Plus, Edit2, Trash2, ShoppingCart, CalendarDays, CreditCard, Scale, MapPin, Truck, Receipt } from 'lucide-react';
+import { Plus, Edit2, Trash2, CalendarDays, CreditCard, MapPin, Truck, Receipt } from 'lucide-react';
 import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
 import usePageState from '../hooks/usePageState';
+import { APP_ICONS } from '../lib/appIcons';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 const qtyFmt = (n) => (n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -90,9 +91,9 @@ export default function PurchasesPage() {
       {/* Totals */}
       <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
         <StatCard icon={CalendarDays} label="This Month" hint={`${monthPurchases.length} purchase${monthPurchases.length === 1 ? '' : 's'} in ${dayjs().format('MMMM')}`} value={fmt(sumBills(monthPurchases))} tone="blue" />
-        <StatCard icon={ShoppingCart} label="Total Purchases" hint={`${purchases.length} purchase${purchases.length === 1 ? '' : 's'} in all`} value={fmt(sumBills(purchases))} tone="indigo" />
+        <StatCard icon={APP_ICONS.purchases} label="Total Purchases" hint={`${purchases.length} purchase${purchases.length === 1 ? '' : 's'} in all`} value={fmt(sumBills(purchases))} tone="indigo" />
         <StatCard icon={CreditCard} label="Bought on Credit" hint="Not paid at the time of purchase" value={fmt(credit(purchases))} tone="amber" />
-        <StatCard icon={Scale} label="To Pay" hint={`You owe ${owedParties} part${owedParties === 1 ? 'y' : 'ies'}, after all payments`} value={fmt(payable)} tone="rose" />
+        <StatCard icon={APP_ICONS.paid} label="To Pay" hint={`You owe ${owedParties} part${owedParties === 1 ? 'y' : 'ies'}, after all payments`} value={fmt(payable)} tone="rose" />
       </section>
 
       <section className="panel">
@@ -125,7 +126,7 @@ export default function PurchasesPage() {
                   className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition ${active ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}
                 >
                   {label}{' '}
-                  <span className={active ? 'text-slate-300' : 'text-slate-400'}>{count}</span>
+                  <span className={active ? 'text-slate-300 dark:text-slate-700' : 'text-slate-400'}>{count}</span>
                 </button>
               );
             })}
@@ -136,7 +137,7 @@ export default function PurchasesPage() {
         {loading ? (
           <LoadingState label="Loading purchases…" />
         ) : filtered.length === 0 ? (
-          <EmptyState icon={ShoppingCart} title="No purchases found" hint={search || typeFilter ? 'Try a different search or filter.' : 'Record your first raw material purchase.'} />
+          <EmptyState icon={APP_ICONS.purchases} title="No purchases found" hint={search || typeFilter ? 'Try a different search or filter.' : 'Record your first raw material purchase.'} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left">

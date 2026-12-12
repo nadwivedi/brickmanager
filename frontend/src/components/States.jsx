@@ -1,4 +1,5 @@
 import { Inbox } from 'lucide-react';
+import AppIcon from './AppIcon';
 
 export function LoadingState({ label = 'Loading…' }) {
   return (
@@ -9,17 +10,11 @@ export function LoadingState({ label = 'Loading…' }) {
   );
 }
 
-const EMPTY_TONES = {
-  slate: 'bg-slate-100 text-slate-400',
-  emerald: 'bg-emerald-50 text-emerald-600',
-};
-
-export function EmptyState({ icon: Icon = Inbox, title, hint, tone = 'slate' }) {
+// icon: an entry of APP_ICONS (lib/appIcons.js) or an icon component
+export function EmptyState({ icon = Inbox, title, hint }) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
-      <span className={`flex h-14 w-14 items-center justify-center rounded-full ${EMPTY_TONES[tone] || EMPTY_TONES.slate}`}>
-        <Icon size={26} />
-      </span>
+      <AppIcon icon={icon} tone="sky" size="xl" />
       <p className="font-semibold text-slate-800">{title}</p>
       {hint && <p className="text-sm text-slate-500">{hint}</p>}
     </div>

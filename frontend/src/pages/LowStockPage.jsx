@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import api from '../lib/api';
 import { LoadingState, EmptyState } from '../components/States';
-import { AlertTriangle, CircleCheck, Package } from 'lucide-react';
+import AppIcon from '../components/AppIcon';
+import MaterialIcon from '../components/MaterialIcon';
+import { APP_ICONS } from '../lib/appIcons';
 
 export default function LowStockPage() {
   const [materials, setMaterials] = useState([]);
@@ -21,9 +23,7 @@ export default function LowStockPage() {
     <div className="space-y-4 fade-in">
       <section className="panel">
         <div className="panel-header flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white">
-            <AlertTriangle size={20} />
-          </span>
+          <AppIcon icon={APP_ICONS.lowStock} size="row" />
           <div>
             <h1 className="page-title">Low Stock Alerts</h1>
             <p className="page-subtitle">Materials that have fallen below minimum threshold</p>
@@ -33,7 +33,7 @@ export default function LowStockPage() {
         {loading ? (
           <LoadingState label="Checking stock levels…" />
         ) : materials.length === 0 ? (
-          <EmptyState icon={CircleCheck} tone="emerald" title="All stocks are adequate!" hint="No materials are below their minimum threshold" />
+          <EmptyState icon={APP_ICONS.success} title="All stocks are adequate!" hint="No materials are below their minimum threshold" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left">
@@ -52,9 +52,7 @@ export default function LowStockPage() {
                   <tr key={m._id} className="table-row">
                     <td className="table-cell">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-100">
-                          <Package size={18} />
-                        </span>
+                        <MaterialIcon name={m.name} unit={m.unit} />
                         <span className="font-semibold text-slate-800">{m.name}</span>
                       </div>
                     </td>

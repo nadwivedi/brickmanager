@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import api from '../lib/api';
 import StatCard from './StatCard';
 import { LoadingState, EmptyState } from './States';
-import { TrendingUp, TrendingDown, Wallet, Hammer, Scale } from 'lucide-react';
+import { TrendingDown, Scale } from 'lucide-react';
 import dayjs from 'dayjs';
+import AppIcon from './AppIcon';
+import { APP_ICONS } from '../lib/appIcons';
 
 const fmt = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 const fmtN = (n) => (n || 0).toLocaleString('en-IN');
@@ -70,10 +72,10 @@ export default function ProfitLossReport({ from, to }) {
   return (
     <div className={`space-y-4 transition-opacity md:space-y-5 ${loading ? 'pointer-events-none opacity-50' : ''}`}>
       <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
-        <StatCard icon={TrendingUp} label="Total Income" hint={`${income.invoiceCount} ${income.invoiceCount === 1 ? 'sale' : 'sales'} in this period`} value={fmt(income.total)} tone="emerald" />
-        <StatCard icon={Wallet} label="Total Expense" hint="Material, hired vehicles + other expenses" value={fmt(costs.total)} tone="rose" />
-        <StatCard icon={profit ? TrendingUp : TrendingDown} label={profit ? 'Net Profit' : 'Net Loss'} hint={income.total ? `${data.margin.toFixed(1)}% of income` : 'No income in this period'} value={fmt(Math.abs(netProfit))} tone={profit ? 'emerald' : 'rose'} />
-        <StatCard icon={Hammer} label="Cost per Brick" hint={`${fmtN(data.production)} pcs produced`} value={data.production ? `₹${data.costPerBrick.toFixed(2)}` : '—'} tone="amber" />
+        <StatCard icon={APP_ICONS.growth} label="Total Income" hint={`${income.invoiceCount} ${income.invoiceCount === 1 ? 'sale' : 'sales'} in this period`} value={fmt(income.total)} tone="emerald" />
+        <StatCard icon={APP_ICONS.expenses} label="Total Expense" hint="Material, hired vehicles + other expenses" value={fmt(costs.total)} tone="rose" />
+        <StatCard icon={profit ? APP_ICONS.growth : TrendingDown} label={profit ? 'Net Profit' : 'Net Loss'} hint={income.total ? `${data.margin.toFixed(1)}% of income` : 'No income in this period'} value={fmt(Math.abs(netProfit))} tone={profit ? 'emerald' : 'rose'} />
+        <StatCard icon={APP_ICONS.production} label="Cost per Brick" hint={`${fmtN(data.production)} pcs produced`} value={data.production ? `₹${data.costPerBrick.toFixed(2)}` : '—'} tone="amber" />
       </section>
 
       <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
@@ -117,9 +119,7 @@ export default function ProfitLossReport({ from, to }) {
 
       {/* Bottom line */}
       <div className={`flex flex-wrap items-center gap-3 rounded-xl border-2 px-4 py-3.5 ${profit ? 'border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50' : 'border-rose-200 bg-gradient-to-r from-rose-50 to-pink-50'}`}>
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${profit ? 'bg-emerald-600' : 'bg-rose-600'}`}>
-          <Scale size={20} />
-        </span>
+        <AppIcon icon={profit ? APP_ICONS.growth : TrendingDown} tone="red" size="row" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-slate-800">{profit ? 'Net Profit' : 'Net Loss'} for {period}</p>
           <p className="text-xs text-slate-500">Total income {fmt(income.total)} − total expense {fmt(costs.total)}</p>

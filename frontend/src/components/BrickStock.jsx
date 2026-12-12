@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Hammer, ShoppingBag, TriangleAlert, Layers, Plus, PackageCheck, BookOpen } from 'lucide-react';
+import { Plus, BookOpen } from 'lucide-react';
 import dayjs from 'dayjs';
 import api from '../lib/api';
 import { hasManyPlants } from '../lib/plants';
 import StatCard from './StatCard';
 import { LoadingState, EmptyState } from './States';
+import { APP_ICONS } from '../lib/appIcons';
 
 const num = (n) => (n || 0).toLocaleString('en-IN');
 
@@ -38,10 +39,10 @@ export default function BrickStock() {
   return (
     <div className="space-y-4 md:space-y-5">
       <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
-        <StatCard icon={Hammer} label="Produced" hint="All bricks made" value={`${num(totals.produced)} pcs`} tone="blue" />
-        <StatCard icon={TriangleAlert} label="Damaged" hint="Broken in production" value={`${num(totals.damaged)} pcs`} tone="amber" />
-        <StatCard icon={ShoppingBag} label="Sold" hint="On sale invoices" value={`${num(totals.sold)} pcs`} tone="indigo" />
-        <StatCard icon={PackageCheck} label="Available" hint="Good bricks left to sell" value={`${num(totals.available)} pcs`} tone={totals.available < 0 ? 'rose' : 'emerald'} />
+        <StatCard icon={APP_ICONS.production} label="Produced" hint="All bricks made" value={`${num(totals.produced)} pcs`} tone="blue" />
+        <StatCard icon={APP_ICONS.lowStock} label="Damaged" hint="Broken in production" value={`${num(totals.damaged)} pcs`} tone="amber" />
+        <StatCard icon={APP_ICONS.sales} label="Sold" hint="On sale invoices" value={`${num(totals.sold)} pcs`} tone="indigo" />
+        <StatCard icon={APP_ICONS.bricks} label="Available" hint="Good bricks left to sell" value={`${num(totals.available)} pcs`} tone={totals.available < 0 ? 'rose' : 'emerald'} />
       </section>
 
       <section className="panel">
@@ -68,7 +69,7 @@ export default function BrickStock() {
         {loading ? (
           <LoadingState label="Loading brick stock…" />
         ) : shown.length === 0 ? (
-          <EmptyState icon={Layers} title="No brick types yet" hint="Add your brick types (e.g. 8 inch, 9 inch) in Masters → Brick Types" />
+          <EmptyState icon={APP_ICONS.bricks} title="No brick types yet" hint="Add your brick types (e.g. 8 inch, 9 inch) in Masters → Brick Types" />
         ) : (
           <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 md:gap-4 md:p-5 xl:grid-cols-3">
             {shown.map(r => {

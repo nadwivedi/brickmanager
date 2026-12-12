@@ -6,7 +6,7 @@ const fmtNum = (n) => new Intl.NumberFormat('en-IN').format(n || 0);
 // A brick type keeps its slot by creation order, so filtering never repaints it.
 const SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'];
 const OTHER = { key: 'other', name: 'Other types', color: '#8a8985' };
-const AXIS_TICK = { fontSize: 11, fill: '#64748b' };
+const AXIS_TICK = { fontSize: 11, fill: 'var(--chart-tick)' };
 
 /** Builds one series per brick type (types past the eighth fold into "Other"). */
 const seriesFor = (types, rows) => {
@@ -80,10 +80,10 @@ export default function ProductionTrendChart({ rows = [], types = [], byMonth, t
       <div className="h-[272px] p-3 md:p-4 lg:h-auto lg:min-h-[160px] lg:flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
             <XAxis dataKey="_id" tick={AXIS_TICK} tickFormatter={tickFormat} axisLine={false} tickLine={false} />
             <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={44} />
-            <Tooltip cursor={{ fill: '#f1f5f9' }} content={<TrendTooltip labelFormat={labelFormat} series={series} />} />
+            <Tooltip cursor={{ fill: 'var(--chart-cursor)' }} content={<TrendTooltip labelFormat={labelFormat} series={series} />} />
             {series.map((s, i) => (
               <Bar
                 key={s.key}
@@ -91,8 +91,8 @@ export default function ProductionTrendChart({ rows = [], types = [], byMonth, t
                 name={s.name}
                 stackId="production"
                 fill={s.color}
-                // A white edge leaves a thin gap between the stacked pieces
-                stroke="#ffffff"
+                // An edge in the card's colour leaves a thin gap between the stacked pieces
+                stroke="var(--chart-edge)"
                 strokeWidth={1}
                 radius={i === series.length - 1 ? [4, 4, 0, 0] : 0}
                 maxBarSize={36}

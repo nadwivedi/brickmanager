@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { BookOpen, Edit2, Plus, Trash2, Users, HandCoins, Send } from 'lucide-react';
+import { BookOpen, Edit2, Plus, Trash2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import api from '../lib/api';
 import PartyCell from '../components/PartyCell';
@@ -12,6 +12,7 @@ import { LoadingState, EmptyState } from '../components/States';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
 import usePageState from '../hooks/usePageState';
+import { APP_ICONS } from '../lib/appIcons';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -82,9 +83,9 @@ export default function PartiesPage() {
   return (
     <div className="space-y-4 fade-in md:space-y-5">
       <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:gap-4">
-        <StatCard icon={Users} label="Parties" hint={`${parties.filter(p => p.isActive).length} active`} value={parties.length} tone="blue" />
-        <StatCard icon={HandCoins} label="To Receive" hint={`${plural(countWhere(FILTERS.receive), 'party', 'parties')} owe you`} value={fmt(toReceive)} tone="emerald" />
-        <StatCard icon={Send} label="To Pay" hint={`You owe ${plural(countWhere(FILTERS.pay), 'party', 'parties')}`} value={fmt(toPay)} tone="rose" />
+        <StatCard icon={APP_ICONS.parties} label="Parties" hint={`${parties.filter(p => p.isActive).length} active`} value={parties.length} tone="blue" />
+        <StatCard icon={APP_ICONS.dues} label="To Receive" hint={`${plural(countWhere(FILTERS.receive), 'party', 'parties')} owe you`} value={fmt(toReceive)} tone="emerald" />
+        <StatCard icon={APP_ICONS.paid} label="To Pay" hint={`You owe ${plural(countWhere(FILTERS.pay), 'party', 'parties')}`} value={fmt(toPay)} tone="rose" />
       </section>
 
       <section className="panel">
@@ -110,7 +111,7 @@ export default function PartiesPage() {
           <LoadingState label="Loading parties…" />
         ) : filtered.length === 0 ? (
           <EmptyState
-            icon={Users}
+            icon={APP_ICONS.parties}
             title={search ? `No parties match "${search}"` : filter === 'all' ? 'No parties yet' : 'No parties here'}
             hint={search ? 'Try a different search.' : filter === 'all' ? 'Use "Add Party" to add someone you sell to or buy from.' : 'Try another filter.'}
           />

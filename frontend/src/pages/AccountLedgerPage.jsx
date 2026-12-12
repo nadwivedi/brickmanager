@@ -5,11 +5,13 @@ import Segmented from '../components/Segmented';
 import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
 import { TransferModal } from '../components/AccountModals';
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, BookOpen, HandCoins, Send, ShoppingCart, Trash2, Wallet, Receipt } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Trash2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
 import usePageState from '../hooks/usePageState';
+import AppIcon from '../components/AppIcon';
+import { APP_ICONS } from '../lib/appIcons';
 
 const fmt = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 
@@ -29,11 +31,11 @@ const rangeFor = (key) => {
 
 // How each kind of entry looks, and where it is managed
 const ROW_TYPES = {
-  received: { label: 'Money received', icon: HandCoins, tile: 'bg-emerald-50 text-emerald-700 ring-emerald-100', to: '/receipts' },
-  paid: { label: 'Money paid', icon: Send, tile: 'bg-rose-50 text-rose-700 ring-rose-100', to: '/payments' },
-  purchase: { label: 'Purchase', icon: ShoppingCart, tile: 'bg-indigo-50 text-indigo-700 ring-indigo-100', to: '/purchases' },
-  expense: { label: 'Expense', icon: Receipt, tile: 'bg-amber-50 text-amber-700 ring-amber-100', to: '/expenses' },
-  transfer: { label: 'Transfer', icon: ArrowLeftRight, tile: 'bg-slate-100 text-slate-700 ring-slate-200' },
+  received: { label: 'Money received', icon: APP_ICONS.collections, to: '/receipts' },
+  paid: { label: 'Money paid', icon: APP_ICONS.paid, to: '/payments' },
+  purchase: { label: 'Purchase', icon: APP_ICONS.purchases, to: '/purchases' },
+  expense: { label: 'Expense', icon: APP_ICONS.expenses, to: '/expenses' },
+  transfer: { label: 'Transfer', icon: ArrowLeftRight },
 };
 
 /** One cash / bank account's entries for a period, each with the balance after it. */
@@ -139,10 +141,10 @@ export default function AccountLedgerPage() {
       ) : (
         <div className={`space-y-4 transition-opacity md:space-y-5 ${loading ? 'pointer-events-none opacity-50' : ''}`}>
           <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
-            <StatCard icon={Wallet} label="Opening Balance" hint={range ? `Before ${dayjs(range.from).format('D MMM')}` : 'Saved on the account'} value={fmt(ledger.opening)} tone="slate" />
-            <StatCard icon={ArrowDownLeft} label="Money In" hint={`${ledger.entries.filter(e => e.moneyIn).length} entries`} value={fmt(ledger.moneyIn)} tone="emerald" />
-            <StatCard icon={ArrowUpRight} label="Money Out" hint={`${ledger.entries.filter(e => e.moneyOut).length} entries`} value={fmt(ledger.moneyOut)} tone="rose" />
-            <StatCard icon={Wallet} label="Closing Balance" hint={range ? `On ${dayjs(range.to).format('D MMM')}` : 'Balance now'} value={fmt(ledger.closing)} tone={ledger.closing < 0 ? 'rose' : 'blue'} />
+            <StatCard icon={APP_ICONS.wallet} label="Opening Balance" hint={range ? `Before ${dayjs(range.from).format('D MMM')}` : 'Saved on the account'} value={fmt(ledger.opening)} tone="slate" />
+            <StatCard icon={APP_ICONS.collections} label="Money In" hint={`${ledger.entries.filter(e => e.moneyIn).length} entries`} value={fmt(ledger.moneyIn)} tone="emerald" />
+            <StatCard icon={APP_ICONS.paid} label="Money Out" hint={`${ledger.entries.filter(e => e.moneyOut).length} entries`} value={fmt(ledger.moneyOut)} tone="rose" />
+            <StatCard icon={APP_ICONS.wallet} label="Closing Balance" hint={range ? `On ${dayjs(range.to).format('D MMM')}` : 'Balance now'} value={fmt(ledger.closing)} tone={ledger.closing < 0 ? 'rose' : 'blue'} />
           </section>
 
           <section className="panel">
@@ -173,15 +175,12 @@ export default function AccountLedgerPage() {
                     {/* Newest first */}
                     {[...ledger.entries].reverse().map((e, i) => {
                       const t = ROW_TYPES[e.type] || ROW_TYPES.transfer;
-                      const Icon = t.icon;
                       return (
                         <tr key={`${e.type}-${e.refId}-${i}`} className="table-row">
                           <td className="table-cell whitespace-nowrap font-semibold text-slate-800">{dayjs(e.date).format('DD MMM YYYY')}</td>
                           <td className="table-cell">
                             <div className="flex items-center gap-3">
-                              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${t.tile}`}>
-                                <Icon size={18} />
-                              </span>
+                              <AppIcon icon={t.icon} tone="sky" size="sm" />
                               <div className="min-w-0">
                                 <p className="font-semibold text-slate-800">{e.title}</p>
                                 <p className="text-xs text-slate-500">

@@ -30,7 +30,7 @@ export default function Modal({ title, subtitle, onClose, footer, maxWidth = 'ma
               <h2 className="truncate text-lg font-bold md:text-xl">{title}</h2>
               {subtitle && <p className="mt-0.5 text-xs text-primary-100 md:text-sm">{subtitle}</p>}
             </div>
-            <button type="button" onClick={onClose} aria-label="Close" className="shrink-0 rounded-lg p-1.5 text-white transition hover:bg-white/20 md:p-2">
+            <button type="button" onClick={onClose} aria-label="Close" className="shrink-0 rounded-lg p-1.5 text-white transition hover:bg-[#fff]/20 md:p-2">
               <X size={22} />
             </button>
           </div>

@@ -2,16 +2,18 @@ import { useState } from 'react';
 import api from '../lib/api';
 import { NON_NEGATIVE } from '../lib/number';
 import OptionPicker from './OptionPicker';
-import { UserRound, Truck, Handshake, MapPin, ArrowRight, Factory } from 'lucide-react';
+import { Handshake, MapPin, ArrowRight, Factory } from 'lucide-react';
 import { defaultPlantId } from '../lib/plants';
 import { TRANSPORT_MODES, TRANSPORT_BASES, basisOf, transportCost, saleTransportQty, cleanVehicleNumber } from '../lib/transport';
 import { notify } from '../lib/notify';
+import AppIcon from './AppIcon';
+import { APP_ICONS } from '../lib/appIcons';
 
 // Colour and icon for each kind of vehicle (same colours as the Vehicles list)
 const MODE_LOOK = {
-  party: { icon: UserRound, active: 'border-slate-500 bg-slate-50', tile: 'bg-slate-600 text-white', text: 'text-slate-800' },
-  own: { icon: Truck, active: 'border-blue-500 bg-blue-50', tile: 'bg-blue-600 text-white', text: 'text-blue-800' },
-  hired: { icon: Handshake, active: 'border-orange-500 bg-orange-50', tile: 'bg-orange-500 text-white', text: 'text-orange-800' },
+  party: { icon: APP_ICONS.parties, active: 'border-slate-500 bg-slate-50', text: 'text-slate-800' },
+  own: { icon: APP_ICONS.vehicles, active: 'border-blue-500 bg-blue-50', text: 'text-blue-800' },
+  hired: { icon: Handshake, active: 'border-orange-500 bg-orange-50', text: 'text-orange-800' },
 };
 
 const fmt = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
@@ -139,7 +141,6 @@ export default function SaleTransport({ form, onChange, vehicles, parties, plant
         {TRANSPORT_MODES.map(m => {
           const active = mode === m.key;
           const look = MODE_LOOK[m.key];
-          const Icon = look.icon;
           return (
             <button
               key={m.key}
@@ -148,9 +149,7 @@ export default function SaleTransport({ form, onChange, vehicles, parties, plant
               aria-pressed={active}
               className={`flex flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-2.5 text-center transition sm:flex-row sm:gap-2.5 sm:px-3 sm:text-left ${active ? look.active : 'border-slate-200 bg-white hover:border-slate-300'}`}
             >
-              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${active ? look.tile : 'bg-slate-100 text-slate-500'}`}>
-                <Icon size={17} />
-              </span>
+              <AppIcon icon={look.icon} tone="orange" size="nav" />
               <span className="min-w-0">
                 <span className={`block text-xs font-semibold sm:text-sm ${active ? look.text : 'text-slate-700'}`}>{m.label}</span>
                 <span className="mt-0.5 hidden text-[11px] text-slate-500 sm:block">{m.hint}</span>

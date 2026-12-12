@@ -5,21 +5,22 @@ import StatCard from '../components/StatCard';
 import Segmented from '../components/Segmented';
 import PartyLedgerReport from '../components/PartyLedgerReport';
 import ProfitLossReport from '../components/ProfitLossReport';
-import { BarChart2, TrendingUp, DollarSign, FileText, Download, Hammer, Wallet, LayoutGrid, BookOpen, Scale } from 'lucide-react';
+import { Download, Scale } from 'lucide-react';
 import {
   BarChart, Bar, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 import dayjs from 'dayjs';
 import usePageState from '../hooks/usePageState';
+import { APP_ICONS } from '../lib/appIcons';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 const fmtN = (n) => (n || 0).toLocaleString('en-IN');
 
 // Shared chart styling
-const AXIS_TICK = { fontSize: 11, fill: '#64748b' };
-const TOOLTIP_STYLE = { borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 10px 25px -12px rgba(15,23,42,0.25)', fontSize: 12 };
-const CHART_BLUE = '#2563eb';
+const AXIS_TICK = { fontSize: 11, fill: 'var(--chart-tick)' };
+const TOOLTIP_STYLE = { borderRadius: 12, background: 'var(--chart-tooltip)', border: '1px solid var(--chart-grid)', boxShadow: '0 10px 25px -12px rgba(15,23,42,0.25)', fontSize: 12 };
+const CHART_BLUE = 'var(--chart-blue)';
 
 const DATE_FMT = 'YYYY-MM-DD';
 // Financial year runs April to March
@@ -33,8 +34,8 @@ const PRESETS = [
 ];
 
 const REPORTS = [
-  { key: 'overview', label: 'Overview', icon: LayoutGrid },
-  { key: 'party-ledger', label: 'Party Ledger', icon: BookOpen },
+  { key: 'overview', label: 'Overview', icon: APP_ICONS.growth },
+  { key: 'party-ledger', label: 'Party Ledger', icon: APP_ICONS.parties },
   { key: 'profit-loss', label: 'Profit & Loss', icon: Scale },
 ];
 
@@ -54,10 +55,10 @@ export default function ReportsPage() {
   }, [from, to, report]);
 
   const tabs = [
-    { key: 'production', label: 'Production', icon: BarChart2 },
-    { key: 'sales', label: 'Sales', icon: TrendingUp },
-    { key: 'expenses', label: 'Expenses', icon: DollarSign },
-    { key: 'outstanding', label: 'Outstanding', icon: FileText },
+    { key: 'production', label: 'Production', icon: APP_ICONS.production },
+    { key: 'sales', label: 'Sales', icon: APP_ICONS.sales },
+    { key: 'expenses', label: 'Expenses', icon: APP_ICONS.expenses },
+    { key: 'outstanding', label: 'Outstanding', icon: APP_ICONS.dues },
   ];
 
   return (
@@ -101,10 +102,10 @@ export default function ReportsPage() {
       {/* Summary Cards */}
       {data && (
         <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
-          <StatCard icon={Hammer} label="Total Production" value={fmtN(data.production) + ' pcs'} tone="blue" />
-          <StatCard icon={FileText} label="Total Sales" value={fmt(data.sales)} tone="emerald" />
-          <StatCard icon={TrendingUp} label="Total Collection" value={fmt(data.collection)} tone="teal" />
-          <StatCard icon={Wallet} label="Total Expenses" value={fmt(data.expenses)} tone="rose" />
+          <StatCard icon={APP_ICONS.production} label="Total Production" value={fmtN(data.production) + ' pcs'} tone="blue" />
+          <StatCard icon={APP_ICONS.sales} label="Total Sales" value={fmt(data.sales)} tone="emerald" />
+          <StatCard icon={APP_ICONS.collections} label="Total Collection" value={fmt(data.collection)} tone="teal" />
+          <StatCard icon={APP_ICONS.expenses} label="Total Expenses" value={fmt(data.expenses)} tone="rose" />
         </section>
       )}
 
@@ -123,10 +124,10 @@ export default function ReportsPage() {
               <div className="p-3 md:p-4">
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={data?.productionTrend || []}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                     <XAxis dataKey="_id" tick={AXIS_TICK} tickFormatter={d => dayjs(d).format('DD')} axisLine={false} tickLine={false} />
                     <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={44} />
-                    <Tooltip cursor={{ fill: '#f1f5f9' }} contentStyle={TOOLTIP_STYLE} formatter={v => [fmtN(v) + ' pcs', 'Production']} labelFormatter={d => dayjs(d).format('DD MMM')} />
+                    <Tooltip cursor={{ fill: 'var(--chart-cursor)' }} contentStyle={TOOLTIP_STYLE} formatter={v => [fmtN(v) + ' pcs', 'Production']} labelFormatter={d => dayjs(d).format('DD MMM')} />
                     <Bar dataKey="total" fill={CHART_BLUE} radius={[4, 4, 0, 0]} maxBarSize={36} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -165,7 +166,7 @@ export default function ReportsPage() {
               <div className="p-3 md:p-4">
                 <ResponsiveContainer width="100%" height={280}>
                   <LineChart data={data?.salesTrend || []}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
                     <XAxis dataKey="_id" tick={AXIS_TICK} tickFormatter={d => dayjs(d).format('DD')} axisLine={false} tickLine={false} />
                     <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} width={44} tickFormatter={v => '₹' + (v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v)} />
                     <Tooltip contentStyle={TOOLTIP_STYLE} formatter={v => [fmt(v), 'Sales']} />
@@ -201,13 +202,13 @@ export default function ReportsPage() {
 
         {activeTab === 'expenses' && (
           <div className="lg:col-span-2">
-            <StatCard icon={Wallet} label="Expense Summary" hint="Total expenses in selected period" value={fmt(data?.expenses)} tone="rose" />
+            <StatCard icon={APP_ICONS.expenses} label="Expense Summary" hint="Total expenses in selected period" value={fmt(data?.expenses)} tone="rose" />
           </div>
         )}
 
         {activeTab === 'outstanding' && (
           <div className="lg:col-span-2">
-            <StatCard icon={FileText} label="Customer Outstanding" hint="Total amount due from customers" value={fmt(data?.outstanding)} tone="rose" />
+            <StatCard icon={APP_ICONS.dues} label="Customer Outstanding" hint="Total amount due from customers" value={fmt(data?.outstanding)} tone="rose" />
           </div>
         )}
       </div>

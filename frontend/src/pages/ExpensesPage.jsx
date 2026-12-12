@@ -6,11 +6,12 @@ import SearchInput from '../components/SearchInput';
 import StatCard from '../components/StatCard';
 import useAccounts from '../hooks/useAccounts';
 import { LoadingState, EmptyState } from '../components/States';
-import { Plus, Edit2, Trash2, Wallet } from 'lucide-react';
+import { Plus, Edit2, Trash2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
 import usePageState from '../hooks/usePageState';
+import { APP_ICONS } from '../lib/appIcons';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 
@@ -56,7 +57,7 @@ export default function ExpensesPage() {
         <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
           {categories.slice(0, 4).map((cat, i) => {
             const total = expenses.filter(e => e.category === cat).reduce((s, e) => s + e.amount, 0);
-            return <StatCard key={cat} icon={Wallet} label={cat} value={fmt(total)} tone={SUMMARY_TONES[i]} />;
+            return <StatCard key={cat} icon={APP_ICONS.expenses} label={cat} value={fmt(total)} tone={SUMMARY_TONES[i]} />;
           })}
         </section>
       )}
@@ -91,7 +92,7 @@ export default function ExpensesPage() {
                   className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition ${active ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}
                 >
                   {cat || 'All'}{' '}
-                  <span className={active ? 'text-slate-300' : 'text-slate-400'}>{count}</span>
+                  <span className={active ? 'text-slate-300 dark:text-slate-700' : 'text-slate-400'}>{count}</span>
                 </button>
               );
             })}
@@ -101,7 +102,7 @@ export default function ExpensesPage() {
         {loading ? (
           <LoadingState label="Loading expenses…" />
         ) : filtered.length === 0 ? (
-          <EmptyState icon={Wallet} title="No expenses found" hint={search || catFilter ? 'Try a different search or filter.' : 'Add your first expense to get started.'} />
+          <EmptyState icon={APP_ICONS.expenses} title="No expenses found" hint={search || catFilter ? 'Try a different search or filter.' : 'Add your first expense to get started.'} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left">

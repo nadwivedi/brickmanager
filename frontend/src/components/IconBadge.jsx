@@ -1,3 +1,5 @@
+import { BADGE_SIZES } from '../lib/appIcons';
+
 // Soft 3D icon in a light round container: tinted gradient, glossy top highlight,
 // duotone icon (coloured stroke + faint fill) and a glow in the same colour.
 const TONES = {
@@ -11,15 +13,9 @@ const TONES = {
   sky: { bg: 'from-sky-100 via-sky-50 to-white', ring: 'ring-sky-200/80', icon: 'text-sky-600', glow: 'rgba(2,132,199,0.35)' },
 };
 
-const SIZES = {
-  sm: { box: 'h-9 w-9', icon: 18 },
-  md: { box: 'h-11 w-11', icon: 21 },
-  lg: { box: 'h-12 w-12 md:h-14 md:w-14', icon: 24 },
-};
-
 export default function IconBadge({ icon: Icon, tone = 'blue', size = 'md', className = '' }) {
   const t = TONES[tone] || TONES.blue;
-  const s = SIZES[size] || SIZES.md;
+  const s = BADGE_SIZES[size] || BADGE_SIZES.md;
   return (
     <span
       className={`icon-badge relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br ring-1 ring-inset ${t.bg} ${t.ring} ${s.box} ${className}`}
@@ -27,7 +23,7 @@ export default function IconBadge({ icon: Icon, tone = 'blue', size = 'md', clas
       aria-hidden="true"
     >
       {/* Glossy highlight on the top half */}
-      <span className="pointer-events-none absolute inset-x-[18%] top-[6%] h-[42%] rounded-full bg-gradient-to-b from-white/90 to-white/0" />
+      <span className="pointer-events-none absolute inset-x-[18%] top-[6%] h-[42%] rounded-full bg-gradient-to-b from-white/90 to-white/0 dark:hidden" />
       <Icon size={s.icon} strokeWidth={2.1} fill="currentColor" fillOpacity={0.16} className={`relative ${t.icon}`} />
     </span>
   );

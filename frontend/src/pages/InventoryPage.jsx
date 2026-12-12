@@ -6,12 +6,14 @@ import Segmented from '../components/Segmented';
 import BrickStock from '../components/BrickStock';
 import { LoadingState, EmptyState } from '../components/States';
 import StockAdjustModal from '../components/StockAdjustModal';
-import { Package, AlertTriangle, CircleCheck, BookOpen, SlidersHorizontal, Layers, Boxes } from 'lucide-react';
+import { BookOpen, SlidersHorizontal } from 'lucide-react';
 import MaterialIcon from '../components/MaterialIcon';
+import AppIcon from '../components/AppIcon';
+import { APP_ICONS } from '../lib/appIcons';
 
 const TABS = [
-  { key: 'bricks', label: 'Bricks', icon: Layers },
-  { key: 'materials', label: 'Raw Materials', icon: Boxes },
+  { key: 'bricks', label: 'Bricks', icon: APP_ICONS.bricks },
+  { key: 'materials', label: 'Raw Materials', icon: APP_ICONS.materials },
 ];
 
 export default function InventoryPage() {
@@ -51,18 +53,16 @@ export default function InventoryPage() {
 
       {/* Summary */}
       <section className="grid grid-cols-3 gap-2.5 md:gap-4">
-        <StatCard icon={Package} label="Total Materials" hint="Tracked raw materials" value={materials.length} tone="blue" />
-        <StatCard icon={CircleCheck} label="Adequate Stock" hint="Above minimum level" value={okStock.length} tone="emerald" />
-        <StatCard icon={AlertTriangle} label="Low Stock Items" hint="Need restocking" value={lowStock.length} tone="rose" />
+        <StatCard icon={APP_ICONS.materials} label="Total Materials" hint="Tracked raw materials" value={materials.length} tone="blue" />
+        <StatCard icon={APP_ICONS.success} label="Adequate Stock" hint="Above minimum level" value={okStock.length} tone="emerald" />
+        <StatCard icon={APP_ICONS.lowStock} label="Low Stock Items" hint="Need restocking" value={lowStock.length} tone="rose" />
       </section>
 
       {/* Low Stock Warning */}
       {lowStock.length > 0 && (
         <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-rose-200">
           <div className="flex items-center gap-3 border-b border-rose-100 bg-gradient-to-r from-rose-50 to-pink-50 px-4 py-3 md:px-5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white">
-              <AlertTriangle size={18} />
-            </span>
+            <AppIcon icon={APP_ICONS.lowStock} size="sm" />
             <div>
               <h3 className="text-sm font-bold text-slate-900">Low Stock Alert</h3>
               <p className="text-xs text-slate-500">{lowStock.length} material{lowStock.length !== 1 ? 's' : ''} below the minimum level</p>
@@ -102,7 +102,7 @@ export default function InventoryPage() {
         {loading ? (
           <LoadingState label="Loading stock…" />
         ) : materials.length === 0 ? (
-          <EmptyState icon={Package} title="No materials found" hint="Add materials in Masters → Raw Materials" />
+          <EmptyState icon={APP_ICONS.materials} title="No materials found" hint="Add materials in Masters → Raw Materials" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left">

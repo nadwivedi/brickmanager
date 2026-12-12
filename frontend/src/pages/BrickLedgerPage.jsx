@@ -5,9 +5,11 @@ import { hasManyPlants } from '../lib/plants';
 import Segmented from '../components/Segmented';
 import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
-import { Hammer, FileText, BookOpen, Package, ArrowUpFromLine, PackageCheck } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import dayjs from 'dayjs';
 import usePageState from '../hooks/usePageState';
+import AppIcon from '../components/AppIcon';
+import { APP_ICONS } from '../lib/appIcons';
 
 const num = (n) => (n || 0).toLocaleString('en-IN');
 
@@ -21,8 +23,8 @@ const RANGES = [
 ];
 
 const TYPES = {
-  production: { icon: Hammer, tile: 'bg-emerald-50 text-emerald-700 ring-emerald-100', label: 'Produced' },
-  sale: { icon: FileText, tile: 'bg-indigo-50 text-indigo-700 ring-indigo-100', label: 'Sold to' },
+  production: { icon: APP_ICONS.production, label: 'Produced' },
+  sale: { icon: APP_ICONS.sales, label: 'Sold to' },
 };
 
 // Stock can only go below zero for sales made before stock was checked; show that in red
@@ -129,10 +131,10 @@ export default function BrickLedgerPage() {
       ) : (
         <div className={`space-y-4 transition-opacity md:space-y-5 ${loading ? 'pointer-events-none opacity-50' : ''}`}>
           <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
-            <StatCard icon={Package} label="Opening" hint={range ? `Stock before ${dayjs(range.from).format('D MMM')}` : plant ? 'Opening stock is counted under All plants' : 'Opening stock of this brick type'} value={`${num(ledger.opening)} pcs`} tone="slate" />
-            <StatCard icon={Hammer} label="Produced (good)" hint={ledger.damaged ? `${num(ledger.produced)} made, ${num(ledger.damaged)} damaged` : `${num(ledger.produced)} made`} value={`+ ${num(ledger.totalIn)} pcs`} tone="emerald" />
-            <StatCard icon={ArrowUpFromLine} label="Sold" hint="On sale invoices" value={`− ${num(ledger.totalOut)} pcs`} tone="indigo" />
-            <StatCard icon={PackageCheck} label="Closing" hint={`Available now: ${num(ledger.currentStock)} pcs`} value={`${num(ledger.closing)} pcs`} tone={ledger.closing < 0 ? 'rose' : 'blue'} />
+            <StatCard icon={APP_ICONS.bricks} label="Opening" hint={range ? `Stock before ${dayjs(range.from).format('D MMM')}` : plant ? 'Opening stock is counted under All plants' : 'Opening stock of this brick type'} value={`${num(ledger.opening)} pcs`} tone="slate" />
+            <StatCard icon={APP_ICONS.production} label="Produced (good)" hint={ledger.damaged ? `${num(ledger.produced)} made, ${num(ledger.damaged)} damaged` : `${num(ledger.produced)} made`} value={`+ ${num(ledger.totalIn)} pcs`} tone="emerald" />
+            <StatCard icon={APP_ICONS.sales} label="Sold" hint="On sale invoices" value={`− ${num(ledger.totalOut)} pcs`} tone="indigo" />
+            <StatCard icon={APP_ICONS.bricks} label="Closing" hint={`Available now: ${num(ledger.currentStock)} pcs`} value={`${num(ledger.closing)} pcs`} tone={ledger.closing < 0 ? 'rose' : 'blue'} />
           </section>
 
           <section className="panel">
@@ -151,15 +153,12 @@ export default function BrickLedgerPage() {
                   {/* Newest first: the latest production or sale is on top, the oldest at the bottom */}
                   {[...ledger.entries].reverse().map((e, i) => {
                     const t = TYPES[e.type];
-                    const Icon = t.icon;
                     return (
                       <tr key={`${e.type}-${e.refId}-${i}`} className="table-row">
                         <td className="table-cell whitespace-nowrap font-semibold text-slate-800">{dayjs(e.date).format('DD MMM YYYY')}</td>
                         <td className="table-cell">
                           <div className="flex items-center gap-3">
-                            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${t.tile}`}>
-                              <Icon size={18} />
-                            </span>
+                            <AppIcon icon={t.icon} size="sm" />
                             <div className="min-w-0">
                               <p className="font-semibold text-slate-800">
                                 {e.type === 'sale' ? <>{t.label} <span className="font-medium text-slate-400">·</span> {e.party}</> : t.label}

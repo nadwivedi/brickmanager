@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { NON_NEGATIVE } from '../lib/number';
-import { User, Building2, Bell, Shield, Hammer, Loader2 } from 'lucide-react';
+import { User, Building2, Bell, Shield, Loader2, Palette } from 'lucide-react';
 import { notify } from '../lib/notify';
 import usePageState from '../hooks/usePageState';
+import AppearanceSettings from '../components/AppearanceSettings';
+import AppIcon from '../components/AppIcon';
+import { APP_ICONS } from '../lib/appIcons';
 
 const num = (n) => (n || 0).toLocaleString('en-IN');
 
@@ -51,7 +54,7 @@ function ProductionSettings() {
           <input type="checkbox" className="peer sr-only" checked={form.platesEnabled}
             onChange={e => setForm({ ...form, platesEnabled: e.target.checked })} />
           <span className="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-primary-600 peer-focus-visible:ring-4 peer-focus-visible:ring-primary-600/20" />
-          <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
+          <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-[#fff] shadow transition peer-checked:translate-x-5" />
         </span>
       </label>
 
@@ -89,7 +92,8 @@ export default function SettingsPage() {
   const tabs = [
     { key: 'profile', label: 'My Profile', icon: User },
     { key: 'organization', label: 'Organization', icon: Building2 },
-    { key: 'production', label: 'Production', icon: Hammer },
+    { key: 'production', label: 'Production', icon: APP_ICONS.production },
+    { key: 'appearance', label: 'Appearance', icon: Palette },
     { key: 'notifications', label: 'Notifications', icon: Bell },
     { key: 'security', label: 'Security', icon: Shield },
   ];
@@ -120,7 +124,7 @@ export default function SettingsPage() {
         {/* Tab Nav */}
         <div className="flex-shrink-0 lg:w-60">
           <div className="scrollbar-hide flex gap-1 overflow-x-auto rounded-2xl bg-white p-2 shadow-sm ring-1 ring-slate-200 lg:flex-col">
-            {tabs.map(({ key, label, icon: Icon }) => {
+            {tabs.map(({ key, label, icon }) => {
               const active = activeTab === key;
               return (
                 <button
@@ -130,11 +134,7 @@ export default function SettingsPage() {
                     active ? 'bg-primary-600 text-white shadow-md shadow-primary-600/25' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
-                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                    active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-primary-600'
-                  }`}>
-                    <Icon size={18} />
-                  </span>
+                  <AppIcon icon={icon} size="nav" />
                   <span className="whitespace-nowrap">{label}</span>
                 </button>
               );
@@ -171,6 +171,8 @@ export default function SettingsPage() {
           )}
 
           {activeTab === 'production' && <ProductionSettings />}
+
+          {activeTab === 'appearance' && <AppearanceSettings />}
 
           {activeTab === 'organization' && (
             <div className="card space-y-4">
@@ -222,7 +224,7 @@ export default function SettingsPage() {
                     </div>
                     <label className="relative inline-flex shrink-0 cursor-pointer items-center">
                       <input type="checkbox" defaultChecked className="peer sr-only" />
-                      <div className="peer h-5 w-10 rounded-full bg-slate-200 after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary-600 peer-checked:after:translate-x-5 peer-checked:after:border-white peer-focus:outline-none"></div>
+                      <div className="peer h-5 w-10 rounded-full bg-slate-200 after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:border after:border-slate-300 after:bg-[#fff] after:transition-all after:content-[''] peer-checked:bg-primary-600 peer-checked:after:translate-x-5 peer-checked:after:border-white peer-focus:outline-none"></div>
                     </label>
                   </div>
                 ))}

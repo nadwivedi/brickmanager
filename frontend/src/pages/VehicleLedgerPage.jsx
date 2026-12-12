@@ -4,10 +4,12 @@ import api from '../lib/api';
 import Segmented from '../components/Segmented';
 import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
-import { Truck, Layers, Wallet, Route, BookOpen, Inbox } from 'lucide-react';
+import { Route, BookOpen, Inbox } from 'lucide-react';
 import { modeLabel } from '../lib/transport';
 import dayjs from 'dayjs';
 import usePageState from '../hooks/usePageState';
+import AppIcon from '../components/AppIcon';
+import { APP_ICONS } from '../lib/appIcons';
 
 const fmt = (n) => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
 const num = (n) => (n || 0).toLocaleString('en-IN');
@@ -109,9 +111,9 @@ export default function VehicleLedgerPage() {
       ) : (
         <div className={`space-y-4 transition-opacity md:space-y-5 ${loading ? 'pointer-events-none opacity-50' : ''}`}>
           <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
-            <StatCard icon={Truck} label="Trips" hint={periodText} value={num(ledger.trips)} tone="blue" />
-            <StatCard icon={Layers} label="Bricks Carried" hint={ledger.trips ? `${num(Math.round(ledger.bricks / ledger.trips))} per trip on average` : 'No trips'} value={`${num(ledger.bricks)} pcs`} tone="emerald" />
-            <StatCard icon={Wallet} label="Hire Cost" hint={hiredTrips ? `Paid to transporter for ${num(hiredTrips)} ${hiredTrips === 1 ? 'trip' : 'trips'}` : 'No hire cost'} value={fmt(ledger.cost)} tone="rose" />
+            <StatCard icon={APP_ICONS.vehicles} label="Trips" hint={periodText} value={num(ledger.trips)} tone="blue" />
+            <StatCard icon={APP_ICONS.bricks} label="Bricks Carried" hint={ledger.trips ? `${num(Math.round(ledger.bricks / ledger.trips))} per trip on average` : 'No trips'} value={`${num(ledger.bricks)} pcs`} tone="emerald" />
+            <StatCard icon={APP_ICONS.expenses} label="Hire Cost" hint={hiredTrips ? `Paid to transporter for ${num(hiredTrips)} ${hiredTrips === 1 ? 'trip' : 'trips'}` : 'No hire cost'} value={fmt(ledger.cost)} tone="rose" />
             <StatCard icon={Route} label="Avg Cost / Trip" hint={hiredTrips ? 'Hired trips only' : 'No hired trips'} value={hiredTrips ? fmt(ledger.cost / hiredTrips) : '—'} tone="amber" />
           </section>
 
@@ -123,7 +125,7 @@ export default function VehicleLedgerPage() {
 
             {rows.length === 0 ? (
               <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400"><Inbox size={20} /></span>
+                <AppIcon icon={Inbox} tone="sky" size="md" />
                 <p className="text-sm font-semibold text-slate-800">No trips {range ? 'in this period' : 'yet'}</p>
                 <p className="text-xs text-slate-500">Trips show here when this vehicle is picked on a sale.</p>
               </div>

@@ -12,11 +12,12 @@ import { balanceText, balanceClass } from '../components/BalanceCell';
 import { modeLabel } from '../lib/transport';
 import { PAID_TYPES, paidType } from '../lib/paidWith';
 import { LoadingState, EmptyState } from '../components/States';
-import { Plus, Edit2, Trash2, HandCoins, FileText, CreditCard, Scale, CalendarDays, MapPin, Truck } from 'lucide-react';
+import { Plus, Edit2, Trash2, HandCoins, CreditCard, CalendarDays, MapPin, Truck } from 'lucide-react';
 import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
 import usePageState from '../hooks/usePageState';
+import { APP_ICONS } from '../lib/appIcons';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 
@@ -99,9 +100,9 @@ export default function SalesPage() {
       {/* Totals */}
       <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
         <StatCard icon={CalendarDays} label="This Month" hint={`${monthSales.length} invoice${monthSales.length === 1 ? '' : 's'} in ${dayjs().format('MMMM')}`} value={fmt(total(monthSales))} tone="blue" />
-        <StatCard icon={FileText} label="Total Sales" hint={`${sold.length} invoice${sold.length === 1 ? '' : 's'} in all`} value={fmt(total(sold))} tone="indigo" />
+        <StatCard icon={APP_ICONS.sales} label="Total Sales" hint={`${sold.length} invoice${sold.length === 1 ? '' : 's'} in all`} value={fmt(total(sold))} tone="indigo" />
         <StatCard icon={CreditCard} label="Sold on Credit" hint="Not received at the time of sale" value={fmt(credit(creditSales))} tone="amber" />
-        <StatCard icon={Scale} label="To Receive" hint={`${owingParties} part${owingParties === 1 ? 'y owes' : 'ies owe'} you, after all payments`} value={fmt(receivable)} tone="rose" />
+        <StatCard icon={APP_ICONS.dues} label="To Receive" hint={`${owingParties} part${owingParties === 1 ? 'y owes' : 'ies owe'} you, after all payments`} value={fmt(receivable)} tone="rose" />
       </section>
 
       <section className="panel">
@@ -138,7 +139,7 @@ export default function SalesPage() {
                   className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition ${active ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}
                 >
                   {label}{' '}
-                  <span className={active ? 'text-slate-300' : 'text-slate-400'}>{count}</span>
+                  <span className={active ? 'text-slate-300 dark:text-slate-700' : 'text-slate-400'}>{count}</span>
                 </button>
               );
             })}
@@ -149,7 +150,7 @@ export default function SalesPage() {
         {loading ? (
           <LoadingState label="Loading invoices…" />
         ) : filtered.length === 0 ? (
-          <EmptyState icon={FileText} title="No invoices found" hint={search || typeFilter ? 'Try a different search or filter.' : 'Create your first invoice to get started.'} />
+          <EmptyState icon={APP_ICONS.sales} title="No invoices found" hint={search || typeFilter ? 'Try a different search or filter.' : 'Create your first invoice to get started.'} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-left">

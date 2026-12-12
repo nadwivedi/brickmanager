@@ -5,9 +5,12 @@ import Segmented from '../components/Segmented';
 import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
 import StockAdjustModal from '../components/StockAdjustModal';
-import { ShoppingCart, Hammer, BookOpen, Package, ArrowDownToLine, ArrowUpFromLine, Boxes, SlidersHorizontal } from 'lucide-react';
+import { BookOpen, Package, ArrowDownToLine, ArrowUpFromLine, SlidersHorizontal } from 'lucide-react';
 import dayjs from 'dayjs';
 import usePageState from '../hooks/usePageState';
+import AppIcon from '../components/AppIcon';
+import { APP_ICONS } from '../lib/appIcons';
+import { materialImage } from '../lib/stockImages';
 
 const num = (n) => (n || 0).toLocaleString('en-IN');
 
@@ -21,9 +24,9 @@ const RANGES = [
 ];
 
 const TYPES = {
-  purchase: { label: 'Purchased', icon: ShoppingCart, tile: 'bg-emerald-50 text-emerald-700 ring-emerald-100' },
-  production: { label: 'Used in production', icon: Hammer, tile: 'bg-rose-50 text-rose-700 ring-rose-100' },
-  adjustment: { label: 'Stock adjusted', icon: SlidersHorizontal, tile: 'bg-amber-50 text-amber-700 ring-amber-100' },
+  purchase: { label: 'Purchased', icon: APP_ICONS.purchases },
+  production: { label: 'Used in production', icon: APP_ICONS.production },
+  adjustment: { label: 'Stock adjusted', icon: SlidersHorizontal },
 };
 
 /** Stock ledger for one material: when it was purchased, when it was used, and the balance after each. */
@@ -63,6 +66,9 @@ export default function StockLedgerPage() {
 
   const customValid = custom.from && custom.to && custom.from <= custom.to;
   const unit = ledger?.material.unit || '';
+  // The material's own picture, as on the dashboard's Stock Overview
+  const picture = materialImage(ledger?.material.name, unit);
+  const stockIcon = picture ? { ...APP_ICONS.materials, image: picture } : Package;
   const periodText = !range
     ? 'All time'
     : range.from === range.to
@@ -118,10 +124,10 @@ export default function StockLedgerPage() {
       ) : (
         <div className={`space-y-4 transition-opacity md:space-y-5 ${loading ? 'pointer-events-none opacity-50' : ''}`}>
           <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
-            <StatCard icon={Package} label="Opening" hint={range ? `Stock before ${dayjs(range.from).format('D MMM')}` : 'Before the first entry'} value={`${num(ledger.opening)} ${unit}`} tone="slate" />
+            <StatCard icon={stockIcon} label="Opening" hint={range ? `Stock before ${dayjs(range.from).format('D MMM')}` : 'Before the first entry'} value={`${num(ledger.opening)} ${unit}`} tone="slate" />
             <StatCard icon={ArrowDownToLine} label="Stock In" hint="Purchases and increases" value={`+ ${num(ledger.totalIn)} ${unit}`} tone="emerald" />
             <StatCard icon={ArrowUpFromLine} label="Stock Out" hint="Usage and decreases" value={`− ${num(ledger.totalOut)} ${unit}`} tone="rose" />
-            <StatCard icon={Boxes} label="Closing" hint={`In stock now: ${num(ledger.currentStock)} ${unit}`} value={`${num(ledger.closing)} ${unit}`} tone="blue" />
+            <StatCard icon={stockIcon} label="Closing" hint={`In stock now: ${num(ledger.currentStock)} ${unit}`} value={`${num(ledger.closing)} ${unit}`} tone="blue" />
           </section>
 
           <section className="panel">
@@ -140,15 +146,12 @@ export default function StockLedgerPage() {
                   {/* Newest first: the latest purchase or use is on top, the oldest at the bottom */}
                   {[...ledger.entries].reverse().map((e, i) => {
                     const t = TYPES[e.type];
-                    const Icon = t.icon;
                     return (
                       <tr key={`${e.type}-${e.refId}-${i}`} className="table-row">
                         <td className="table-cell whitespace-nowrap font-semibold text-slate-800">{dayjs(e.date).format('DD MMM YYYY')}</td>
                         <td className="table-cell">
                           <div className="flex items-center gap-3">
-                            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${t.tile}`}>
-                              <Icon size={18} />
-                            </span>
+                            <AppIcon icon={t.icon} tone="amber" size="sm" />
                             <div className="min-w-0">
                               <p className="font-semibold text-slate-800">
                                 {e.type === 'adjustment' ? (e.qtyIn ? 'Stock increased' : 'Stock decreased') : t.label}{' '}

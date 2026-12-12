@@ -102,11 +102,29 @@
   }
 }
 
+/* Chart colours and native controls (date pickers, selects, scrollbars) in each theme.
+   The rest of the dark palette is in themePalette.js */
+:root {
+  color-scheme: light;
+  --chart-grid: #e2e8f0; --chart-tick: #64748b; --chart-cursor: #f1f5f9; --chart-blue: #2563eb;
+  --chart-tooltip: #ffffff; --chart-edge: #ffffff;
+  --scroll-track: #f1f5f9; --scroll-thumb: #cbd5e1; --scroll-thumb-hover: #94a3b8;
+}
+.dark {
+  color-scheme: dark;
+  --chart-grid: #2b3850; --chart-tick: #9aa8bc; --chart-cursor: #202b3f; --chart-blue: #60a5fa;
+  --chart-tooltip: #202b3f; --chart-edge: #151e2f;
+  --scroll-track: #0c1322; --scroll-thumb: #3c4b64; --scroll-thumb-hover: #56657c;
+}
+
+/* Set for a moment while the theme changes (lib/theme.js) */
+.theme-switching * { transition: none !important; }
+
 /* Custom scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #f1f5f9; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+::-webkit-scrollbar-track { background: var(--scroll-track); }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
 
 /* Hide scrollbar but keep scrolling */
 .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -118,9 +136,28 @@
               0 8px 18px -8px var(--badge-glow, rgba(15, 23, 42, 0.25)), 0 2px 4px -2px rgba(15, 23, 42, 0.08);
 }
 
+.dark .icon-badge {
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), inset 0 -3px 6px rgba(0, 0, 0, 0.15), 0 4px 10px -4px rgba(0, 0, 0, 0.5);
+}
+/* The see-through white tile behind the active sidebar icon stays white */
+.dark .bg-white\/20 { background-color: rgba(255, 255, 255, 0.2); }
+
+/* Round icon of a summary card: 48px on phones, 56px on wider screens, or 44px where the card itself is
+   narrow, so the icon does not cut off the amount beside it */
+.stat-card { container-type: inline-size; }
+.stat-icon { width: 48px; height: 48px; }
+@media (min-width: 768px) {
+  .stat-icon { width: 44px; height: 44px; }
+  @container (min-width: 200px) { .stat-icon { width: 56px; height: 56px; } }
+}
+
 /* Faded picture on the right of a summary card (components/StatCard.jsx) */
 .stat-decor { width: var(--decor-w, 64px); }
 @media (min-width: 768px) { .stat-decor { width: var(--decor-w-md, 76px); } }
+
+/* These pictures are drawn on white, which multiply hides on a light card. On a dark card they are inverted
+   (keeping their hue) and screened, so the white disappears there too */
+.dark .stat-decor { mix-blend-mode: screen; filter: invert(1) hue-rotate(180deg); }
 
 /* Smooth transitions */
 .fade-in { animation: fadeIn 0.2s ease-in-out; }

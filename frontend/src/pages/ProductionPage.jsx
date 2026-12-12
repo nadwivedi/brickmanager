@@ -6,7 +6,7 @@ import ProductionFormModal from '../components/ProductionFormModal';
 import SearchInput from '../components/SearchInput';
 import StatCard from '../components/StatCard';
 import { LoadingState, EmptyState } from '../components/States';
-import { Plus, Edit2, Trash2, ChevronLeft, ChevronRight, Hammer, CircleCheck, ShoppingBag, Package, Sun, Sunrise, Sunset, Moon, MapPin, Layers } from 'lucide-react';
+import { Plus, Edit2, Trash2, ChevronLeft, ChevronRight, Sun, Sunrise, Sunset, Moon, MapPin } from 'lucide-react';
 import Segmented from '../components/Segmented';
 import CementRatioPanel from '../components/CementRatio';
 import { isCement, bricksPerBag, cementDiff, cementStatus, CEMENT_STATUS, fmtRatio, diffText, baselineOf } from '../lib/cement';
@@ -14,6 +14,8 @@ import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
 import usePageState from '../hooks/usePageState';
+import AppIcon from '../components/AppIcon';
+import { APP_ICONS } from '../lib/appIcons';
 
 const SHIFT_STYLES = {
   full_day: { icon: Sun, cls: 'bg-amber-50 text-amber-700 ring-amber-200' },
@@ -136,10 +138,10 @@ export default function ProductionPage() {
 
       {/* Totals for the period (and the brick type picked below, or all) */}
       <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
-        <StatCard icon={Hammer} label="Produced" hint={plural(totals.entries, 'entry', 'entries')} value={`${num(totals.produced)} pcs`} tone="blue" />
-        <StatCard icon={CircleCheck} label="Good Bricks" hint={totals.damaged ? `${num(totals.damaged)} damaged (${damagedPct.toFixed(1)}%)` : 'None damaged'} value={`${num(totals.produced - totals.damaged)} pcs`} tone="emerald" />
-        <StatCard icon={ShoppingBag} label="Sold" hint={totals.sold ? `Worth ${money(totals.soldAmount)}` : 'No bricks sold'} value={`${num(totals.sold)} pcs`} tone="indigo" />
-        <StatCard icon={Package} label="Avg Bricks / Bag" hint={totals.bags ? `${num(totals.cementBricks)} bricks from ${num(totals.bags)} bags of cement` : 'No cement recorded'} value={fmtRatio(totals.bricksPerBag)} tone="amber" />
+        <StatCard icon={APP_ICONS.production} label="Produced" hint={plural(totals.entries, 'entry', 'entries')} value={`${num(totals.produced)} pcs`} tone="blue" />
+        <StatCard icon={APP_ICONS.success} label="Good Bricks" hint={totals.damaged ? `${num(totals.damaged)} damaged (${damagedPct.toFixed(1)}%)` : 'None damaged'} value={`${num(totals.produced - totals.damaged)} pcs`} tone="emerald" />
+        <StatCard icon={APP_ICONS.sales} label="Sold" hint={totals.sold ? `Worth ${money(totals.soldAmount)}` : 'No bricks sold'} value={`${num(totals.sold)} pcs`} tone="indigo" />
+        <StatCard icon={APP_ICONS.materials} label="Avg Bricks / Bag" hint={totals.bags ? `${num(totals.cementBricks)} bricks from ${num(totals.bags)} bags of cement` : 'No cement recorded'} value={fmtRatio(totals.bricksPerBag)} tone="amber" />
       </section>
 
       {/* Each brick type for the period; picking one shows only that type on this page */}
@@ -166,9 +168,7 @@ export default function ProductionPage() {
                   className={`w-56 shrink-0 rounded-xl border-2 p-3 text-left transition md:w-auto ${active ? 'border-primary-600 bg-primary-50' : 'border-slate-200 bg-white hover:border-slate-300'}`}
                 >
                   <p className="flex items-center gap-2">
-                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${active ? 'bg-primary-600 text-white ring-primary-600' : 'bg-blue-50 text-blue-700 ring-blue-100'}`}>
-                      <Layers size={15} />
-                    </span>
+                    <AppIcon icon={APP_ICONS.bricks} size="xs" />
                     <span className="truncate text-sm font-bold text-slate-800">{t.product.name}</span>
                   </p>
                   <div className="mt-2 grid grid-cols-2 gap-2">
@@ -216,7 +216,7 @@ export default function ProductionPage() {
         {loading ? (
           <LoadingState label="Loading production entries…" />
         ) : filtered.length === 0 ? (
-          <EmptyState icon={Hammer} title="No production entries found" hint={search ? 'Try a different search.' : period !== 'all' ? `No ${pickedName ? `${pickedName} ` : ''}production ${periodLabel.toLowerCase()}. Pick another period above.` : pickedName ? `No ${pickedName} production yet.` : 'Add your first production entry to get started.'} />
+          <EmptyState icon={APP_ICONS.production} title="No production entries found" hint={search ? 'Try a different search.' : period !== 'all' ? `No ${pickedName ? `${pickedName} ` : ''}production ${periodLabel.toLowerCase()}. Pick another period above.` : pickedName ? `No ${pickedName} production yet.` : 'Add your first production entry to get started.'} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[940px] text-left">
@@ -255,9 +255,7 @@ export default function ProductionPage() {
                       </td>
                       <td className="table-cell">
                         <div className="flex items-center gap-3">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100">
-                            <Hammer size={18} />
-                          </span>
+                          <AppIcon icon={APP_ICONS.production} size="row" />
                           <div className="min-w-0">
                             <p className="font-semibold text-slate-800">{entry.product?.name || '-'}</p>
                             {manyPlants && <p className="flex items-center gap-1 text-xs text-slate-500"><MapPin size={11} /> {entry.plant?.name || '-'}</p>}

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import api from '../lib/api';
 import { hasManyPlants } from '../lib/plants';
+import { APP_ICONS } from '../lib/appIcons';
 import StatCard from '../components/StatCard';
+import AppIcon from '../components/AppIcon';
 import Segmented from '../components/Segmented';
 import SearchInput from '../components/SearchInput';
 import { LoadingState, EmptyState } from '../components/States';
-import { Hammer, ShoppingCart, FileText, TrendingUp, TrendingDown, DollarSign, Activity } from 'lucide-react';
+import { Activity } from 'lucide-react';
 import dayjs from 'dayjs';
 import usePageState from '../hooks/usePageState';
 
@@ -21,14 +23,15 @@ const RANGES = [
   { key: 'custom', label: 'Custom' },
 ];
 
-// How each kind of operation is shown in the list
+// How each kind of operation is shown in the list, with the icon the dashboard uses for it.
+// Money paid has no summary card there, so it takes the icon of the Money Paid quick action.
 const TYPES = {
-  production: { label: 'Production', icon: Hammer, tile: 'bg-blue-50 text-blue-700 ring-blue-100', value: 'text-blue-700' },
-  purchase: { label: 'Purchase', icon: ShoppingCart, tile: 'bg-indigo-50 text-indigo-700 ring-indigo-100', value: 'text-rose-600' },
-  sale: { label: 'Sale', icon: FileText, tile: 'bg-emerald-50 text-emerald-700 ring-emerald-100', value: 'text-slate-800' },
-  payment: { label: 'Payment Received', icon: TrendingUp, tile: 'bg-teal-50 text-teal-700 ring-teal-100', value: 'text-emerald-700' },
-  vendor_payment: { label: 'Payment Made', icon: TrendingDown, tile: 'bg-rose-50 text-rose-700 ring-rose-100', value: 'text-rose-600' },
-  expense: { label: 'Expense', icon: DollarSign, tile: 'bg-amber-50 text-amber-700 ring-amber-100', value: 'text-rose-600' },
+  production: { label: 'Production', icon: APP_ICONS.production, value: 'text-blue-700' },
+  purchase: { label: 'Purchase', icon: APP_ICONS.purchases, value: 'text-rose-600' },
+  sale: { label: 'Sale', icon: APP_ICONS.sales, value: 'text-slate-800' },
+  payment: { label: 'Payment Received', icon: APP_ICONS.collections, value: 'text-emerald-700' },
+  vendor_payment: { label: 'Payment Made', icon: APP_ICONS.paid, value: 'text-rose-600' },
+  expense: { label: 'Expense', icon: APP_ICONS.expenses, value: 'text-rose-600' },
 };
 
 const valueText = (item) => {
@@ -131,11 +134,11 @@ export default function ActivityPage() {
 
       {/* Period totals */}
       <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-3 xl:grid-cols-5">
-        <StatCard icon={Hammer} label="Production" value={`${fmtNum(totals.production)} pcs`} tone="blue" />
-        <StatCard icon={FileText} label="Sales" value={fmt(totals.sales)} tone="emerald" />
-        <StatCard icon={TrendingUp} label="Collections" value={fmt(totals.collection)} tone="teal" />
-        <StatCard icon={ShoppingCart} label="Purchases" value={fmt(totals.purchases)} tone="indigo" />
-        <StatCard icon={DollarSign} label="Expenses" value={fmt(totals.expenses)} tone="amber" />
+        <StatCard icon={APP_ICONS.production} label="Production" value={`${fmtNum(totals.production)} pcs`} tone="blue" />
+        <StatCard icon={APP_ICONS.sales} label="Sales" value={fmt(totals.sales)} tone="emerald" />
+        <StatCard icon={APP_ICONS.collections} label="Collections" value={fmt(totals.collection)} tone="teal" />
+        <StatCard icon={APP_ICONS.purchases} label="Purchases" value={fmt(totals.purchases)} tone="indigo" />
+        <StatCard icon={APP_ICONS.expenses} label="Expenses" value={fmt(totals.expenses)} tone="amber" />
       </section>
 
       {/* Activity list */}
@@ -154,7 +157,7 @@ export default function ActivityPage() {
                     className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition ${active ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}
                   >
                     {type ? TYPES[type].label : 'All'}{' '}
-                    <span className={active ? 'text-slate-300' : 'text-slate-400'}>{count}</span>
+                    <span className={active ? 'text-slate-300 dark:text-slate-700' : 'text-slate-400'}>{count}</span>
                   </button>
                 );
               })}
@@ -186,12 +189,9 @@ export default function ActivityPage() {
                 <ul className="divide-y divide-slate-100">
                   {day.items.map(item => {
                     const t = TYPES[item.type];
-                    const Icon = t.icon;
                     return (
                       <li key={`${item.type}-${item.id}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-slate-50 md:px-5">
-                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${t.tile}`}>
-                          <Icon size={18} />
-                        </span>
+                        <AppIcon icon={t.icon} size="sm" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-slate-800">
                             {item.title}

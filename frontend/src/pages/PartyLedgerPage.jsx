@@ -5,9 +5,11 @@ import Segmented from '../components/Segmented';
 import StatCard from '../components/StatCard';
 import PartyPaymentModal from '../components/PartyPaymentModal';
 import { LoadingState, EmptyState } from '../components/States';
-import { ShoppingCart, HandCoins, Send, BookOpen, Scale, ArrowUpRight, ArrowDownLeft, Inbox } from 'lucide-react';
+import { HandCoins, Send, BookOpen, Inbox } from 'lucide-react';
 import dayjs from 'dayjs';
 import usePageState from '../hooks/usePageState';
+import AppIcon from '../components/AppIcon';
+import { APP_ICONS } from '../lib/appIcons';
 
 const fmt = (n) => `₹${Math.round(Math.abs(n || 0)).toLocaleString('en-IN')}`;
 // "₹12,000 Dr" (they owe you) / "₹8,000 Cr" (you owe them)
@@ -155,12 +157,12 @@ export default function PartyLedgerPage() {
       ) : (
         <div className={`space-y-4 transition-opacity md:space-y-5 ${loading ? 'pointer-events-none opacity-50' : ''}`}>
           <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
-            <StatCard icon={Scale} label={now > 0 ? 'You Receive' : now < 0 ? 'You Pay' : 'Balance'}
+            <StatCard icon={now < 0 ? APP_ICONS.paid : APP_ICONS.dues} label={now > 0 ? 'You Receive' : now < 0 ? 'You Pay' : 'Balance'}
               hint={now === 0 ? 'Settled' : 'As of today'} value={fmt(now)} tone={now > 0 ? 'emerald' : now < 0 ? 'rose' : 'indigo'} />
-            <StatCard icon={ArrowUpRight} label="Sales" hint={ledger.bricksSold ? `${ledger.bricksSold.toLocaleString('en-IN')} bricks · ${periodText}` : periodText}
+            <StatCard icon={APP_ICONS.sales} label="Sales" hint={ledger.bricksSold ? `${ledger.bricksSold.toLocaleString('en-IN')} bricks · ${periodText}` : periodText}
               value={fmt(ledger.sales)} tone="amber" />
-            <StatCard icon={ShoppingCart} label="Purchases" hint="Bought from them, incl. vehicle hire" value={fmt(ledger.purchases)} tone="blue" />
-            <StatCard icon={ArrowDownLeft} label="Received" hint={`Paid out ${fmt(ledger.paid)}`} value={fmt(ledger.received)} tone="indigo" />
+            <StatCard icon={APP_ICONS.purchases} label="Purchases" hint="Bought from them, incl. vehicle hire" value={fmt(ledger.purchases)} tone="blue" />
+            <StatCard icon={APP_ICONS.collections} label="Received" hint={`Paid out ${fmt(ledger.paid)}`} value={fmt(ledger.received)} tone="indigo" />
           </section>
 
           <section className="panel">
@@ -173,7 +175,7 @@ export default function PartyLedgerPage() {
 
             {rows.length === 0 ? (
               <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400"><Inbox size={20} /></span>
+                <AppIcon icon={Inbox} tone="sky" size="md" />
                 <p className="text-sm font-semibold text-slate-800">No entries {range ? 'in this period' : 'yet'}</p>
               </div>
             ) : (

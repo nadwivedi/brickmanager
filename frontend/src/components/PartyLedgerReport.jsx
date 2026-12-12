@@ -6,9 +6,10 @@ import Segmented from './Segmented';
 import SearchInput from './SearchInput';
 import BalanceCell from './BalanceCell';
 import { LoadingState, EmptyState } from './States';
-import { HandCoins, Send, FileText, ShoppingCart, BookOpen } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import dayjs from 'dayjs';
 import usePageState from '../hooks/usePageState';
+import { APP_ICONS } from '../lib/appIcons';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 const day = (d) => dayjs(d).format('D MMM YYYY');
@@ -56,10 +57,10 @@ export default function PartyLedgerReport({ from, to }) {
   return (
     <div className={`space-y-4 transition-opacity md:space-y-5 ${loading ? 'pointer-events-none opacity-50' : ''}`}>
       <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
-        <StatCard icon={HandCoins} label="To Receive" hint={`Owed to you on ${day(data.to)}`} value={fmt(totals.receivable)} tone="emerald" />
-        <StatCard icon={Send} label="To Pay" hint={`You owe on ${day(data.to)}`} value={fmt(totals.payable)} tone="rose" />
-        <StatCard icon={FileText} label="Sold in Period" hint={`${fmt(totals.received)} received`} value={fmt(totals.sales)} tone="blue" />
-        <StatCard icon={ShoppingCart} label="Bought in Period" hint={`${fmt(totals.paid)} paid`} value={fmt(totals.purchases)} tone="indigo" />
+        <StatCard icon={APP_ICONS.dues} label="To Receive" hint={`Owed to you on ${day(data.to)}`} value={fmt(totals.receivable)} tone="emerald" />
+        <StatCard icon={APP_ICONS.paid} label="To Pay" hint={`You owe on ${day(data.to)}`} value={fmt(totals.payable)} tone="rose" />
+        <StatCard icon={APP_ICONS.sales} label="Sold in Period" hint={`${fmt(totals.received)} received`} value={fmt(totals.sales)} tone="blue" />
+        <StatCard icon={APP_ICONS.purchases} label="Bought in Period" hint={`${fmt(totals.paid)} paid`} value={fmt(totals.purchases)} tone="indigo" />
       </section>
 
       <section className="panel">
@@ -68,7 +69,7 @@ export default function PartyLedgerReport({ from, to }) {
           <SearchInput value={search} onChange={setSearch} placeholder="Search party or mobile..." className="md:w-72" />
         </div>
         {rows.length === 0 ? (
-          <EmptyState icon={BookOpen} title="No parties to show" hint={data.rows.length ? 'Try another search or filter' : 'Add parties under Masters to see their ledger here'} />
+          <EmptyState icon={APP_ICONS.parties} title="No parties to show" hint={data.rows.length ? 'Try another search or filter' : 'Add parties under Masters to see their ledger here'} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-left">

@@ -11,6 +11,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <meta name="theme-color" content="#ffffff" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      // Saved theme (src/lib/theme.js), applied before the first paint
+      try {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name="theme-color"]').content = '#0c1322';
+        }
+      } catch (e) { /* storage blocked: stay light */ }
+    </script>
   </head>
   <body>
     <div id="root"></div>

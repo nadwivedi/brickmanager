@@ -7,11 +7,12 @@ import SearchInput from '../components/SearchInput';
 import StatCard from '../components/StatCard';
 import PartyCell from '../components/PartyCell';
 import { LoadingState, EmptyState } from '../components/States';
-import { Plus, Edit2, Trash2, HandCoins, Send, CalendarDays, Sun, Banknote, Landmark, BookOpen } from 'lucide-react';
+import { Plus, Edit2, Trash2, CalendarDays, Sun, Banknote, Landmark, BookOpen } from 'lucide-react';
 import dayjs from 'dayjs';
 import { notify } from '../lib/notify';
 import { confirmAction } from '../lib/confirm';
 import usePageState from '../hooks/usePageState';
+import { APP_ICONS } from '../lib/appIcons';
 
 const fmt = (n) => `₹${(n || 0).toLocaleString('en-IN')}`;
 
@@ -22,7 +23,7 @@ const KINDS = {
   customer: {
     endpoint: '/receipts', partyKey: 'customer',
     title: 'Money Received', subtitle: 'Every payment received from parties, and the cash / bank account it went into',
-    addLabel: 'Receive Money', icon: HandCoins, noun: 'receipt', todayTone: 'emerald', amountClass: 'text-emerald-700',
+    addLabel: 'Receive Money', icon: APP_ICONS.collections, noun: 'receipt', todayTone: 'emerald', amountClass: 'text-emerald-700',
     searchPlaceholder: 'Search party or reference...',
     emptyTitle: 'No money received found', emptyHint: 'Record the first payment you receive from a party.',
     deleteText: (r) => `Delete this receipt of ${fmt(r.amount)} from ${r.customer?.name || 'this party'}?${r.invoice?.invoiceNumber ? ` Invoice ${r.invoice.invoiceNumber} will show this amount as on credit.` : ''} The party's balance goes up by this amount.`,
@@ -33,7 +34,7 @@ const KINDS = {
   vendor: {
     endpoint: '/vendor-payments', partyKey: 'vendor',
     title: 'Money Paid', subtitle: 'Every payment made to parties, and the cash / bank account it came out of',
-    addLabel: 'Pay Money', icon: Send, noun: 'payment', todayTone: 'rose', amountClass: 'text-rose-600',
+    addLabel: 'Pay Money', icon: APP_ICONS.paid, noun: 'payment', todayTone: 'rose', amountClass: 'text-rose-600',
     searchPlaceholder: 'Search party or reference...',
     emptyTitle: 'No money paid found', emptyHint: 'Record the first payment you make to a party.',
     deleteText: (r) => `Delete this payment of ${fmt(r.amount)} to ${r.vendor?.name || 'this party'}?`,
@@ -105,8 +106,8 @@ export default function PartyPaymentsPage({ type }) {
       <section className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
         <StatCard icon={Sun} label="Today" hint={count(today.length)} value={fmt(sum(today))} tone={kind.todayTone} />
         <StatCard icon={CalendarDays} label="This Month" hint={`${count(month.length)} in ${dayjs().format('MMMM')}`} value={fmt(sum(month))} tone="blue" />
-        <StatCard icon={Banknote} label="Cash This Month" hint={count(monthCash.length)} value={fmt(sum(monthCash))} tone="amber" />
-        <StatCard icon={Landmark} label="Bank This Month" hint={count(monthOther.length)} value={fmt(sum(monthOther))} tone="indigo" />
+        <StatCard icon={APP_ICONS.cash} label="Cash This Month" hint={count(monthCash.length)} value={fmt(sum(monthCash))} tone="amber" />
+        <StatCard icon={APP_ICONS.bank} label="Bank This Month" hint={count(monthOther.length)} value={fmt(sum(monthOther))} tone="indigo" />
       </section>
 
       <section className="panel">
@@ -139,7 +140,7 @@ export default function PartyPaymentsPage({ type }) {
                   className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition ${active ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}
                 >
                   {label}{' '}
-                  <span className={active ? 'text-slate-300' : 'text-slate-400'}>{n}</span>
+                  <span className={active ? 'text-slate-300 dark:text-slate-700' : 'text-slate-400'}>{n}</span>
                 </button>
               );
             })}

@@ -22,11 +22,11 @@ export function AuthField({ icon: Icon, className = '', children, ...props }) {
 export default function AuthLayout({ title, subtitle, error, children }) {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-slate-100 p-4 sm:p-6">
-      <div className="grid w-full max-w-[1000px] overflow-hidden rounded-2xl bg-white shadow-2xl shadow-slate-300/60 lg:grid-cols-2">
+      <div className="grid w-full max-w-[1000px] overflow-hidden rounded-2xl bg-white shadow-2xl shadow-slate-300/60 dark:shadow-black/40 lg:grid-cols-2">
         {/* Left - promotional panel */}
         <div className="relative hidden overflow-hidden bg-gradient-to-br from-[#1f2a3c] via-[#27374f] to-[#314866] p-12 text-white lg:flex lg:flex-col lg:justify-center">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/[0.06]" />
-          <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-white/[0.05]" />
+          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#fff]/[0.06]" />
+          <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[#fff]/[0.05]" />
           <div className="pointer-events-none absolute bottom-16 right-12 h-24 w-24 rounded-full bg-sky-400/15" />
 
           <div className="relative">
@@ -34,7 +34,7 @@ export default function AuthLayout({ title, subtitle, error, children }) {
             <p className="text-[2.5rem] font-bold leading-[1.15]">
               Your Brick Plant,<br />Simplified.
             </p>
-            <p className="mt-5 max-w-sm text-lg leading-relaxed text-slate-300">
+            <p className="mt-5 max-w-sm text-lg leading-relaxed text-[#cbd5e1]">
               Manage production, sales, stock and parties from one simple dashboard.
             </p>
 

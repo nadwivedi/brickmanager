@@ -1,7 +1,7 @@
 // Pictures for brick types and raw materials, used by the dashboard's Stock Overview and the raw material lists.
 // Kept in frontend/public, so they are served from the site root
 export const stockBricks = '/bricks_icon_v2_transparent.png';
-const stockCement = '/cement_bag_transparent.png';
+export const stockCement = '/cement_bag_transparent.png';
 const stockSand = '/sand_transparent.png';
 const stockRakhad = '/rakhad_transparent.png';
 
